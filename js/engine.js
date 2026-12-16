@@ -1,0 +1,154 @@
+(function(g){"use strict";
+const money=n=>Math.round((Number(n)+Number.EPSILON)*100)/100;
+const month=d=>String(d||"").slice(0,7);
+function months(start,end){if(!start||!end||start>end)throw Error("Confira os termos inicial e final.");let [y,m]=month(start).split("-").map(Number),[Y,M]=month(end).split("-").map(Number),a=[];while(y<Y||(y===Y&&m<=M)){a.push(`${y}-${String(m).padStart(2,"0")}`);if(++m===13){m=1;y++;}}return a;}
+function factorFor(series,key,m){const s=series[key]||{};if(s[m]==null)throw Error("Falta "+key+" na competência "+m+". Importe a série correta ou ajuste o encadeamento.");const f=+s[m];const percentage=["TAXA_LEGAL","TAXA_LEGAL_PREVIDENCIARIA","SELIC_PERCENT"].includes(key);if(!Number.isFinite(f)||(percentage?f<0:f<=0))throw Error("Valor inválido em "+key+" na competência "+m+": "+s[m]);return f;}
+function calc(r,base,series,settings){
+ if(!r.correctionDate||!r.interestDate||!base)throw Error("Informe a data-base e os termos iniciais.");
+ const baseMonth=month(base);
+ const previousMonth=(ym)=>{let [y,m]=ym.split("-").map(Number);m--;if(m===0){m=12;y--;}return `${y}-${String(m).padStart(2,"0")}`;};
+ // A data-base mensal é o limite de referência, mas sua competência não entra no cálculo.
+ const baseLimit=previousMonth(baseMonth);
+ const requestedCorrEnd=r.correctionEndDate||baseLimit;
+ const requestedIntEnd=r.interestEndDate||baseLimit;
+ // REGRA OBRIGATÓRIA: o mês da data-base nunca entra no cálculo.
+ // O limite efetivo é o menor entre o fim escolhido e o mês anterior à data-base.
+ const corrEnd=month(requestedCorrEnd)>baseLimit?baseLimit:month(requestedCorrEnd);
+ const intEnd=month(requestedIntEnd)>baseLimit?baseLimit:month(requestedIntEnd);
+ if(r.correctionDate>base||r.interestDate>base||month(r.correctionDate)>corrEnd||month(r.interestDate)>intEnd)throw Error("O termo inicial é posterior ao último mês incluído na atualização.");
+ if(month(requestedCorrEnd)>baseMonth||month(requestedIntEnd)>baseMonth)throw Error("Uma das datas finais é posterior à data-base.");
+ if(r.correctionDate>corrEnd||r.interestDate>intEnd)throw Error("Termo final anterior ao termo inicial.");
+ if(!Number.isFinite(+r.amount)||+r.amount<0)throw Error("Principal inválido.");
+ const principal=+r.amount*(r.kind==="material2"?2:1);
+ const cutoff=(["material","material2"].includes(r.kind)&&Array.isArray(r.interestPeriods)&&r.interestPeriods.length) ? "9999-12" : (settings?.cutoff || "2021-12");
+ const postMode=settings?.postMode || "SELIC";
+ const preCorrection=r.correction||"IPCAE";
+ const correctionPeriods=Array.isArray(r.correctionPeriods)&&r.correctionPeriods.length?r.correctionPeriods:null;
+ if(correctionPeriods){const orderedPeriods=[...correctionPeriods].sort((a,b)=>a.start.localeCompare(b.start));for(let i=0;i<orderedPeriods.length;i++){const p=orderedPeriods[i];if(!p.start||!p.type)throw Error("Período de correção incompleto.");if(p.end&&p.end<p.start)throw Error("Final de correção anterior ao início.");if(i>0){const prev=orderedPeriods[i-1];if(!prev.end||p.start<=prev.end)throw Error("Os períodos de correção monetária não podem se sobrepor.");}}}
+ const correctionTypeForMonth=m=>correctionPeriods?(correctionPeriods.find(p=>m>=p.start&&m<=(p.end||month(corrEnd)) )?.type||"NONE"):preCorrection;
+ const preInterest=r.interest||"NONE";
+ const interestPeriods=Array.isArray(r.interestPeriods)&&r.interestPeriods.length?r.interestPeriods:null;
+ let corrected=principal, interest=0, trace=[], corrFactor=1, intPct=0, preSelicPct=0, singleFactor=1, postInterestFactor=1, hasSingleRegime=false;
+ const allMonths=new Set([
+  ...months(r.correctionDate,corrEnd),
+  ...months(r.interestDate,intEnd)
+ ].filter(m=>m<=baseLimit));
+ const ordered=[...allMonths].sort();
+ const postInterestByMonth=[];
+ for(const m of ordered){
+  const post=m>=cutoff;
+  const monthCorrection=correctionTypeForMonth(m);
+  const corrActive=correctionPeriods?(m>=month(r.correctionDate)&&monthCorrection!=="NONE"):m>=month(r.correctionDate)&&m<=month(corrEnd);
+  // Em parcelas materiais, nenhum encargo pode incidir antes de a própria parcela existir.
+  // O período cadastrado define o regime; o termo inicial efetivo é individualizado
+  // pela competência da parcela, sem alterar os períodos gerais configurados.
+  const parcelStart=month(r.principalDate||r.correctionDate);
+  const selectedPeriod=interestPeriods?interestPeriods.find(p=>m>=p.start&&m<=(p.end||month(intEnd))):null;
+  const monthInterest=selectedPeriod?selectedPeriod.type:preInterest;
+  const intActive=interestPeriods?!!selectedPeriod&&m>=parcelStart:(m>=month(r.interestDate)&&m<=month(intEnd)&&m>=parcelStart);
+  if(!post){
+   // SELIC é regime composto: nos meses em que ela incide como juros/índice,
+   // não aplicar simultaneamente outro índice de correção monetária.
+   const selicExclusiveMonth = intActive && ["SELIC_PERCENT","SELIC","SELIC_FACTOR"].includes(monthInterest);
+   if(corrActive&&monthCorrection!=="NONE"&&!selicExclusiveMonth){
+    const f=factorFor(series,monthCorrection,m);corrected*=f;corrFactor*=f;
+    trace.push({month:m,rule:"Correção — "+monthCorrection,value:f});
+   }
+   if(intActive&&monthInterest!=="NONE"){
+    let pct;
+    if(monthInterest==="FIX05")pct=0.5;
+    else if(monthInterest==="FIX1")pct=1;
+    else if(monthInterest==="SELIC_FACTOR" || monthInterest==="SELIC"){
+     const f=factorFor(series,"SELIC_FACTOR",m);pct=(f-1)*100;
+     preSelicPct+=pct/100;trace.push({month:m,rule:"SELIC — juros do período anterior ao marco",value:pct});continue;
+    } else if(monthInterest==="SELIC_PERCENT"){
+     pct=factorFor(series,"SELIC_PERCENT",m);
+     preSelicPct+=pct/100;trace.push({month:m,rule:"SELIC_PERCENT — juros do período anterior ao marco",value:pct});continue;
+    } else pct=factorFor(series,monthInterest,m);
+    intPct+=pct/100;trace.push({month:m,rule:"Juros — "+monthInterest,value:pct});
+   }
+  } else {
+   // No período posterior ao marco, aplica-se exclusivamente o regime escolhido.
+   // SELIC termina no mês anterior ao marco da Taxa Legal; os dois regimes nunca se sobrepõem.
+   if(postMode==="TAXA_LEGAL" || postMode==="TAXA_LEGAL_PREVIDENCIARIA"){
+    if(corrActive && monthCorrection!=="NONE"){
+     const f=factorFor(series,monthCorrection,m);corrected*=f;corrFactor*=f;
+     trace.push({month:m,rule:"Correção — "+monthCorrection,value:f});
+    }
+    const postInterestActive = m>=cutoff && m<=baseLimit && (postMode==="TAXA_LEGAL" || postMode==="TAXA_LEGAL_PREVIDENCIARIA");
+    if(postInterestActive){
+     const v=factorFor(series,postMode,m);
+     postInterestFactor*=1+v/100;
+     postInterestByMonth.push({month:m,value:v,rule:postMode+" — juros do regime posterior (percentual mensal)"});
+     trace.push(postInterestByMonth[postInterestByMonth.length-1]);
+    }
+   } else if(postMode==="SELIC" || postMode==="SELIC_FACTOR" || postMode==="SELIC_PERCENT"){
+    if((corrActive||intActive) && postMode!=="NONE"){
+     const key=postMode==="SELIC_PERCENT"?"SELIC_PERCENT":"SELIC_FACTOR";
+     const v=factorFor(series,key,m);
+     hasSingleRegime=true;
+     const regimeFactor=key==="SELIC_FACTOR"?v:1+v/100;
+     singleFactor*=regimeFactor;
+     trace.push({month:m,rule:key==="SELIC_FACTOR"?"SELIC como índice único (fator mensal)":key+" como regime único (percentual mensal)",value:v});
+    }
+   }
+  }
+ }
+ // Juros pré-corte calculados de forma simples sobre o principal atualizado até a data-base.
+ // Para SELIC pós-corte, o índice único já está incorporado no montante; não somar juros adicionais.
+ const preInterestSum=intPct;
+ // Separa juros pré-marco de SELIC/Taxa Legal do regime único posterior.
+ // O valor de juros de mora pré-marco é calculado sobre o principal corrigido pelo fator de correção independente.
+ const interestBase=principal*corrFactor;
+ const interestMoraAmount=interestBase*preInterestSum;
+ const preSelicAmount=interestBase*preSelicPct;
+ const postInterestAmount=postInterestFactor>1?(principal*corrFactor)*(postInterestFactor-1):0;
+ const singleRegimeAmount=hasSingleRegime?Math.max(0,(principal*corrFactor)*(singleFactor-1)):0;
+ const correctedPrincipal=principal*corrFactor;
+ const correctionValue=correctedPrincipal-principal;
+ const singleRegimePct=hasSingleRegime?(singleFactor-1)*100:0;
+ const selicAmount=hasSingleRegime?singleRegimeAmount:preSelicAmount;
+ const taxaLegalPct=(postInterestFactor-1)*100;
+ const taxaLegalAmount=postInterestFactor>1?(principal*corrFactor)*(postInterestFactor-1):0;
+ const total=correctedPrincipal+interestMoraAmount+selicAmount+taxaLegalAmount;
+ // Auditing columns: monthly nominal values and accumulated indices/rates by component.
+ const auditState={correctionFactor:1,interestPct:0,selicFactor:1,taxaLegalFactor:1,taxaLegalPct:0,preSelicPct:0};
+ const audit=[...trace].sort((a,b)=>a.month.localeCompare(b.month)).map(t=>{
+  const rule=String(t.rule||""); const v=Number(t.value);
+  let category="other",nominalPct=null,accumulated=null;
+  if(rule.startsWith("Correção")){
+   category="correction"; nominalPct=(v-1)*100; auditState.correctionFactor*=v; accumulated=auditState.correctionFactor;
+  } else if(rule.startsWith("Juros —")){
+   category="interest"; nominalPct=v; auditState.interestPct+=v; accumulated=auditState.interestPct;
+  } else if(rule.includes("TAXA_LEGAL") || rule.includes("TAXA_LEGAL_PREVIDENCIARIA")){
+   category="taxalegal"; nominalPct=v; auditState.taxaLegalFactor*=1+v/100; accumulated=(auditState.taxaLegalFactor-1)*100;
+  } else if(rule.includes("SELIC")){
+   category="selic";
+   if(rule.includes("juros do período anterior ao marco")){nominalPct=v; auditState.preSelicPct+=v; accumulated=auditState.preSelicPct;}
+   else if(/percentual|SELIC_PERCENT/.test(rule)){nominalPct=v; auditState.selicFactor*=1+v/100;}
+   else {nominalPct=(v-1)*100; auditState.selicFactor*=v;}
+   if(!rule.includes("juros do período anterior ao marco")) accumulated=(auditState.selicFactor-1)*100;
+  }
+  return {...t,category,nominalPct,accumulated};
+ });
+ return {id:r.id,label:r.label,kind:r.kind,principal:money(principal),factor:principal!==0?total/principal:1,correctionFactor:corrFactor,correctionValue:money(correctionValue),corrected:money(correctedPrincipal),interest:money(interestMoraAmount),interestMoraPct:preInterestSum*100,interestMoraAmount:money(interestMoraAmount),selicPct:hasSingleRegime?singleRegimePct:preSelicPct*100,selicAmount:money(selicAmount),taxaLegalPct, taxaLegalAmount:money(taxaLegalAmount),interestPct:singleRegimePct+preInterestSum*100+taxaLegalPct,effectiveRatePct:singleRegimePct+preInterestSum*100+taxaLegalPct,total:money(total),trace,audit,cutoff,postMode};
+}
+function updateAuthorDeposits(deposits,base,series,rubrics){
+ const baseMonth=month(base);let [by,bm]=baseMonth.split("-").map(Number);bm--;if(bm===0){bm=12;by--;}const end=`${by}-${String(bm).padStart(2,"0")}`;
+ const reference=rubrics.find(r=>Array.isArray(r.correctionPeriods)&&r.correctionPeriods.length);
+ const periods=reference?[...reference.correctionPeriods].sort((a,b)=>a.start.localeCompare(b.start)):[];
+ return deposits.map(d=>{
+  const original=money(+d.amount||0);if(!d.date)return {...d,original,correctionFactor:1,correctionValue:0,updated:original,interest:0,audit:[]};
+  const start=month(d.date);if(start>end)return {...d,original,correctionFactor:1,correctionValue:0,updated:original,interest:0,audit:[]};
+  let factor=1;const audit=[];
+  for(const m of months(start,end)){
+   const period=periods.find(p=>m>=p.start&&m<=(p.end||end));
+   if(!period||period.type==="NONE")continue;
+   const f=factorFor(series,period.type,m);factor*=f;audit.push({month:m,type:period.type,factor:f,accumulated:factor});
+  }
+  return {...d,original,correctionFactor:factor,correctionValue:money(original*(factor-1)),updated:money(original*factor),interest:0,audit};
+ });
+}
+function calculate(rubrics,base,series,deposits,settings={}){const rows=rubrics.map(r=>calc(r,base,series,settings));const gross=money(rows.reduce((a,r)=>a+r.total,0));const depositDetails=updateAuthorDeposits(deposits,base,series,rubrics);const depOriginal=money(depositDetails.reduce((a,d)=>a+d.original,0));const depUpdated=money(depositDetails.reduce((a,d)=>a+d.updated,0));const compensate=!!settings.compensateAuthorDeposits;return {baseDate:base,rows,gross,deposits:depOriginal,depositsUpdated:depUpdated,depositDetails,compensatedDeposits:compensate?depUpdated:0,net:money(gross-(compensate?depUpdated:0)),settings};}
+g.LiquidacaoEngine={calculate,months,money};
+})(window);

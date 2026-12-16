@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="css/style.css?v=67"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ContadJus — Liquidação Cível</title>
+
+
+
+
+
+
+
+
+
+
+
+
+
+</head>
+<body>
+<header class="top">
+  <div class="top-inner">
+    <div class="brand-mark" aria-hidden="true">CJ</div>
+    <div class="brand-copy"><div class="eyebrow">CONTADORIA JUDICIAL · FERRAMENTA DE TRABALHO</div><h1>Contad<span>Jus</span> <i>/</i> Liquidação Cível</h1><p>Atualização de condenações, rubricas e abatimentos em um único fluxo de trabalho.</p></div>
+    <div class="top-meta"><span class="status-dot"></span><span>Ambiente local</span><span class="version-pill">v68 · parâmetros e depósitos separados</span></div>
+  </div>
+</header>
+<main class="wrap">
+<div class="page-intro"><div><div class="eyebrow dark">ESPAÇO DE CÁLCULO</div><h2>Nova liquidação</h2><p>Preencha os dados do processo, configure cada rubrica e confira a memória antes de exportar.</p></div><div class="intro-mark"><span class="intro-mark-icon">▤</span><span><b>Conferência técnica</b><small>Índices e critérios dependem do título judicial</small></span></div></div>
+<div class="notice"><span class="notice-icon">i</span><div><b>Importante para a conferência</b><p>Este módulo é independente do motor previdenciário. Confira o título judicial, as séries mensais e o enquadramento jurídico antes de utilizar os resultados em uma peça ou protocolo.</p></div></div>
+<nav class="tabbar" role="tablist" aria-label="Etapas do cálculo">
+<button class="tab-button" role="tab" aria-selected="true" data-tab="parametros"><span class="tab-number">01</span><span>Parâmetros</span></button>
+<button class="tab-button" role="tab" aria-selected="false" data-tab="moral"><span class="tab-number">02</span><span>Dano moral</span></button>
+<button class="tab-button" role="tab" aria-selected="false" data-tab="materiais"><span class="tab-number">03</span><span>Danos materiais</span></button>
+<button class="tab-button" role="tab" aria-selected="false" data-tab="depositos"><span class="tab-number">04</span><span>Depósitos</span></button>
+<button class="tab-button" role="tab" aria-selected="false" data-tab="total"><span class="tab-number">05</span><span>Totalização</span></button>
+</nav>
+
+<select id="kind" class="hidden" aria-hidden="true" tabindex="-1"><option value="material">Danos materiais — vários descontos</option><option value="material2">Danos materiais — vários descontos em dobro</option><option value="moral" selected>Dano moral — valor único</option><option value="honorarios">Honorários — valor único</option><option value="despesa">Despesa/reembolso — valor único</option></select>
+<div class="grid">
+<section class="panel" data-tab-content="parametros"><div class="section-heading"><div><div class="eyebrow dark">ETAPA 01</div><h2>Identificação do processo</h2><p>Os dados gerais identificam a liquidação e registram o contexto jurídico usado na conferência.</p></div><span class="section-icon">⌕</span></div>
+<div class="field"><label>Número do processo</label><input id="processNumber" placeholder="Ex.: 0000000-00.0000.4.05.8300"></div>
+<div class="field"><label>Parte autora</label><input id="claimantName" placeholder="Nome completo da parte autora"></div>
+<div class="field"><label>Réus (um por linha)</label><textarea id="defendants" rows="3" placeholder="Nome do réu 1&#10;Nome do réu 2"></textarea></div>
+<div class="field"><label>Natureza do devedor</label><select id="debtorNature"><option value="fazenda">Fazenda Pública</option><option value="nao-fazenda">Não Fazenda Pública</option><option value="misto">Responsabilidade mista / subsidiária</option></select></div>
+<div class="field"><label>Enquadramento / fundamento jurídico</label><input id="debtorBasis" placeholder="Ex.: ente público subsidiário, natureza da condenação, título judicial"></div>
+<p class="muted">Este campo registra o enquadramento para orientar a escolha dos regimes em cada rubrica. Não aplica automaticamente uma regra jurídica sem conferência do título.</p>
+<div class="field"><label>Composição da condenação</label><div class="choice-row"><label><input type="checkbox" id="includeMoral" checked> Dano moral</label><label><input type="checkbox" id="includeMaterial" checked> Dano material</label></div><small class="muted">Somente as abas selecionadas ficarão disponíveis para lançamento.</small></div>
+<div class="subpanel" style="margin-top:14px"><h3>Honorários de sucumbência</h3><div class="field"><label>Houve condenação em honorários de sucumbência?</label><div class="choice-row"><label><input type="radio" name="hasFees" value="no" checked> Não</label><label><input type="radio" name="hasFees" value="yes"> Sim</label></div></div><div id="feesFields" hidden><div class="row"><div class="field"><label>ID do documento da decisão</label><input id="feesDocumentId" placeholder="Número/ID do documento nos autos"></div><div class="field"><label>Percentual (%)</label><input id="feesPercent" type="number" min="0" max="100" step="0.01" placeholder="Ex.: 10"></div></div><p class="muted">Base de cálculo: valor total atualizado da condenação, antes da consideração dos depósitos realizados pelo autor.</p></div></div>
+<div class="subpanel" style="margin-top:14px"><h3>Depósitos realizados pelo autor</h3><div class="field"><label>Houve depósito pelo autor?</label><div class="choice-row"><label><input type="radio" name="hasAuthorDeposit" value="no" checked> Não</label><label><input type="radio" name="hasAuthorDeposit" value="yes"> Sim</label></div></div><div id="authorDepositDecisionFields" hidden><div class="field"><label>A decisão determina a compensação do depósito recebido pelo autor?</label><div class="choice-row"><label><input type="radio" name="compensateAuthorDeposit" value="no" checked> Não</label><label><input type="radio" name="compensateAuthorDeposit" value="yes"> Sim</label></div></div><div class="field" id="compensationDocumentField" hidden><label>ID do documento que determina a compensação</label><input id="compensationDocumentId" placeholder="Número/ID do documento nos autos"></div><p class="muted">Os depósitos serão atualizados monetariamente pelos mesmos índices de correção da condenação, sem juros de mora. A compensação somente será considerada quando determinada judicialmente.</p></div></div>
+<div class="field"><label>Descrição do processo</label><input id="caseName" value="Danos materiais e morais"></div>
+<div class="row"><div class="field"><label>Data-base</label><input type="date" id="baseDate" value="2026-11-01"></div><div class="field"><label>Perfil de atualização</label><select id="profile"><option value="manual">Manual/título judicial (configuração por períodos)</option><option value="civil">Cível comum — IPCA + Taxa Legal (regime legal selecionado)</option><option value="cjf">Condenação geral no perfil Manual CJF 2026</option><option value="custom">Personalizado — índices informados pelo operador</option></select></div></div>
+<div class="field"><label>Nota sobre o título / fundamento do perfil</label><input id="legalBasis" placeholder="Ex.: sentença, evento, lei, tema vinculante"></div>
+<div class="muted">O perfil é apenas um registro de contexto. O protótipo não decide sozinho qual regime jurídico se aplica ao caso.</div>
+</section><section class="panel memory-panel per-tab-memory" data-memory-content="parametros" style="margin-top:20px">
+ <div class="section-heading"><div><div class="eyebrow dark">RESULTADO DA ABA</div><h2>Memória de cálculo — Parâmetros</h2><p>Memória independente dos dados cadastrados nesta etapa.</p></div><span class="section-icon">▦</span></div>
+ <div class="memory-clear-row"><button type="button" class="btn danger" data-clear-all-memory="parametros">Limpar toda a memória</button></div><div id="summary-parametros" class="totals"></div><div class="result" id="results-parametros">Nenhum dado nesta memória.</div>
+ <div class="actions" style="margin-top:14px"><button class="btn" data-export-memory="parametros">Exportar memória CSV</button><button class="btn secondary" data-print-memory="parametros">Imprimir / salvar PDF</button></div>
+ </section>
+<section class="panel" data-tab-content="moral">
+<div class="section-heading"><div><div class="eyebrow dark">ETAPA 02 · RUBRICA</div><h2 id="moralHeading">Cadastro de dano moral</h2><p>Informe os valores e os marcos temporais. Os critérios de atualização devem corresponder ao título judicial.</p></div><span class="section-icon">＋</span></div>
+<div class="inline-note"><b>Regra de preenchimento</b><span>Evite sobrepor períodos de juros. SELIC e Taxa Legal não podem incidir simultaneamente no mesmo mês.</span></div>
+
+<div id="singleRubric" class="rubric-form" aria-label="Formulário de dano moral">
+  <div class="form-block-title"><span class="step-chip">A</span><div><h3>Valor e marcos temporais</h3><p>Preencha os dados principais da condenação.</p></div></div>
+  <div class="row"><div class="field"><label>Valor principal (R$)</label><input id="amount" type="number" min="0" step=".01" value="5000"></div><div class="field"><label>Data do principal</label><input id="principalDate" type="date" value="2024-01-15"></div></div>
+  <input type="hidden" id="correctionDate" value="2024-01"><input type="hidden" id="correctionEndDate" value="">
+  <div class="field"><label>Encadeamento da correção monetária</label><div class="muted">Cadastre períodos sucessivos. Cada período terá seu próprio índice; não pode haver sobreposição de competências.</div>
+    <div class="interest-periods correction-periods" id="singleCorrectionPeriods"><div class="row interest-period correction-period">
+      <div class="field"><label>Início da correção</label><input type="month" class="correction-start" value="2024-01"></div>
+      <div class="field"><label>Final da correção</label><input type="month" class="correction-end"></div>
+      <div class="field"><label>Índice de correção</label><div class="select-plus"><select class="correction-type"><option value="IPCAE">IPCA-E/IPCA-15</option><option value="IPCA">IPCA</option><option value="INPC">INPC</option><option value="NONE">Sem correção</option></select><button type="button" class="btn secondary add-correction-period" title="Adicionar outro período de correção">＋</button></div></div>
+    </div></div>
+  </div>
+  <div class="field"><label>Períodos de juros</label><div class="muted">Adicione períodos sucessivos quando o critério de juros mudar. Exemplo: 09/2024 até 10/2026.</div><div class="interest-periods" id="singleInterestPeriods"><div class="row interest-period"><div class="field"><label>Início</label><input type="month" class="interest-start" value="2024-09"></div><div class="field"><label>Final</label><input type="month" class="interest-end" value="2026-10"></div><div class="field"><label>Juros aplicáveis</label><div class="select-plus"><select class="interest-type"><option value="SELIC_PERCENT">SELIC percentual (juros)</option><option value="TAXA_LEGAL">Taxa Legal</option><option value="TAXA_LEGAL_PREVIDENCIARIA">Taxa Legal Previdenciária</option><option value="SELIC">SELIC como índice único</option><option value="FIX05">0,5% ao mês</option><option value="FIX1">1% ao mês</option><option value="NONE">Sem juros</option></select><button type="button" class="btn secondary add-interest-period" title="Adicionar outro período">＋</button></div></div></div></div></div>
+  <div class="row"><div class="field"><label>Índice de correção</label><select id="correction"><option value="IPCAE">IPCA-E/IPCA-15</option><option value="IPCA">IPCA</option><option value="INPC">INPC</option><option value="NONE">Sem correção</option></select></div></div>
+  <div class="form-footer"><div><b>Pronto para incluir?</b><small>Revise o valor e os marcos temporais antes de adicionar.</small></div><button class="btn primary-action" id="addSingle"><span>＋</span> Adicionar rubrica</button></div>
+</div>
+
+</section><section class="panel memory-panel per-tab-memory" data-memory-content="moral" style="margin-top:20px">
+ <div class="section-heading"><div><div class="eyebrow dark">RESULTADO DA ABA</div><h2>Memória de cálculo — Dano moral</h2><p>Memória independente dos dados cadastrados nesta etapa.</p></div><span class="section-icon">▦</span></div>
+ <div class="memory-clear-row"><button type="button" class="btn danger" data-clear-all-memory="moral">Limpar toda a memória</button></div><div id="summary-moral" class="totals"></div><div class="result" id="results-moral">Nenhum dado nesta memória.</div>
+ <div class="actions" style="margin-top:14px"><button class="btn" data-export-memory="moral">Exportar memória CSV</button><button class="btn secondary" data-print-memory="moral">Imprimir / salvar PDF</button></div>
+ </section>
+<section class="panel" data-tab-content="materiais">
+<div class="section-heading"><div><div class="eyebrow dark">ETAPA 03 · RUBRICA</div><h2 id="materialHeading">Cadastro de danos materiais</h2><p>Informe os valores e os marcos temporais. Os critérios de atualização devem corresponder ao título judicial.</p></div><span class="section-icon">＋</span></div>
+<div class="inline-note"><b>Regra de preenchimento</b><span>Evite sobrepor períodos de juros. SELIC e Taxa Legal não podem incidir simultaneamente no mesmo mês.</span></div>
+
+<div id="bulkMaterial">
+  <div class="field"><label>Cole os descontos materiais (uma linha por competência)</label><textarea id="bulkValues" rows="5" placeholder="MM/AAAA; valor&#10;01/2024; 100,00"></textarea></div>
+  <div class="field"><label>Encadeamento dos juros</label><div class="interest-periods" id="bulkInterestPeriods"><div class="row interest-period"><div class="field"><label>Início dos juros</label><input type="month" class="interest-start" value="2024-03"></div><div class="field"><label>Final dos juros</label><input type="month" class="interest-end"></div><div class="field"><label>Juros</label><div class="select-plus"><select class="interest-type"><option value="SELIC_PERCENT">SELIC percentual (juros)</option><option value="TAXA_LEGAL">Taxa Legal</option><option value="TAXA_LEGAL_PREVIDENCIARIA">Taxa Legal Previdenciária</option><option value="SELIC">SELIC como índice único</option><option value="FIX05">0,5% ao mês</option><option value="FIX1">1% ao mês</option><option value="NONE">Sem juros</option></select><button type="button" class="btn secondary add-interest-period" title="Adicionar outro período">＋</button></div></div></div></div>
+  <div class="field material-correction-section">
+    <label>Encadeamento da correção monetária</label>
+    <div class="muted">Os períodos definem qual índice será aplicado em cada competência. Cada parcela inicia sua própria correção na competência em que ocorreu; o início abaixo é apenas a referência inicial do encadeamento. Cadastre novos períodos quando o índice mudar, sem sobreposição.</div>
+    <div class="interest-periods correction-periods material-correction-periods" id="bulkCorrectionPeriods">
+      <div class="muted correction-chain-note">Use o botão + ao lado do índice final para inserir os períodos anteriores. O início de cada período será calculado automaticamente a partir da competência das parcelas e do término do período anterior.</div>
+    </div>
+  </div>
+  <div class="field material-correction-end-field">
+    <label>Índice de correção e termo final da correção / Data de atualização (MM/AAAA) <span aria-hidden="true">*</span></label>
+    <div class="row material-final-correction-row">
+      <div class="field"><label for="bulkCorrectionType">Índice de correção</label><div class="select-plus"><select id="bulkCorrectionType" class="correction-type"><option value="IPCAE">IPCA-E/IPCA-15</option><option value="IPCA">IPCA</option><option value="INPC">INPC</option><option value="NONE">Sem correção</option></select><button type="button" class="btn secondary add-material-correction-period" title="Adicionar período anterior">＋</button></div></div>
+      <div class="field"><label for="bulkCorrectionEndDate">Termo final da correção</label><input type="month" id="bulkCorrectionEndDate" required aria-describedby="bulkCorrectionHelp"></div>
+    </div>
+    <small id="bulkCorrectionHelp" class="muted">O índice selecionado será aplicado até o termo final. Ao adicionar outro período, informe o término do índice anterior; o último período terminará automaticamente nesta data. O mês da data-base não será incluído.</small>
+  </div>
+  <button class="btn" id="addBulk">Adicionar todos os descontos</button>
+</div>
+</section><section class="panel memory-panel per-tab-memory" data-memory-content="materiais" style="margin-top:20px">
+ <div class="section-heading"><div><div class="eyebrow dark">RESULTADO DA ABA</div><h2>Memória de cálculo — Danos materiais</h2><p>Memória independente dos dados cadastrados nesta etapa.</p></div><span class="section-icon">▦</span></div>
+ <div class="memory-clear-row"><button type="button" class="btn danger" data-clear-all-memory="materiais">Limpar toda a memória</button></div><div id="summary-materiais" class="totals"></div><div class="result" id="results-materiais">Nenhum dado nesta memória.</div>
+ <div class="actions" style="margin-top:14px"><button class="btn" data-export-memory="materiais">Exportar memória CSV</button><button class="btn secondary" data-print-memory="materiais">Imprimir / salvar PDF</button></div>
+ </section>
+<section class="panel" data-tab-content="depositos"><div class="section-heading"><div><div class="eyebrow dark">ETAPA 04</div><h2>Depósitos realizados pelo autor</h2><p>Registre valores devolvidos pelo autor em razão de pagamentos recebidos e discutidos no processo.</p></div><span class="section-icon">↘</span></div>
+<div id="depositForms"><div class="deposit-form row"><div class="field"><label>Valor depositado (R$)</label><input class="depositAmount" type="number" min="0" step=".01" value="0"></div><div class="field"><label>Data do depósito</label><input class="depositDate" type="date"></div><div class="field"><label>ID do comprovante nos autos</label><input class="depositDocumentId" placeholder="Número/ID do documento"></div><div class="field"><label>Descrição / origem</label><input class="depositMethod" placeholder="Ex.: devolução de valores recebidos"></div></div></div>
+<div class="actions"><button class="btn secondary" id="addDepositRow" type="button">＋ Adicionar outro depósito</button><button class="btn" id="addDeposit" type="button">Registrar depósitos</button></div>
+<p class="muted">Atualização monetária pelos mesmos índices de correção da condenação, sem juros de mora. A compensação depende da opção registrada na aba Parâmetros.</p><div id="deposits"></div>
+<hr class="section-divider">
+<div class="section-heading compact-heading"><div><div class="eyebrow dark">DEPÓSITOS DO RÉU</div><h3>Depósitos para pagamento ou garantia da condenação</h3><p>Registre separadamente os depósitos efetuados pelo réu. Eles não se confundem com valores devolvidos pelo autor.</p></div></div>
+<div class="field"><label>Houve depósito judicial realizado pelo réu?</label><div class="choice-row"><label><input type="radio" name="hasDefendantDeposit" value="no" checked> Não</label><label><input type="radio" name="hasDefendantDeposit" value="yes"> Sim</label></div></div>
+<div id="defendantDepositFields" hidden>
+ <div id="defendantDepositForms"><div class="deposit-form defendant-deposit-form row"><div class="field"><label>Valor depositado (R$)</label><input class="defDepositAmount" type="number" min="0" step=".01" value="0"></div><div class="field"><label>Data do depósito</label><input class="defDepositDate" type="date"></div><div class="field"><label>Réu depositante</label><input class="defDepositParty" placeholder="Nome do réu"></div><div class="field"><label>ID do documento nos autos</label><input class="defDepositDocumentId" placeholder="Número/ID do documento"></div><div class="field"><label>Observação</label><input class="defDepositNote" placeholder="Informação complementar (opcional)"></div></div></div>
+ <div class="actions"><button class="btn secondary" id="addDefDepositRow" type="button">＋ Adicionar outro depósito</button><button class="btn" id="registerDefDeposits" type="button">Registrar depósitos do réu</button></div>
+ <div id="defendantDeposits"></div>
+ <p class="muted">Os depósitos do réu ficam registrados separadamente dos depósitos do autor. A apuração escalonada do saldo global, com atualização entre as datas dos depósitos, ainda exige a definição e implementação do critério de imputação previsto no título judicial.</p>
+</div>
+</section><section class="panel memory-panel per-tab-memory" data-memory-content="depositos" style="margin-top:20px">
+ <div class="section-heading"><div><div class="eyebrow dark">RESULTADO DA ABA</div><h2>Memória de cálculo — Depósitos</h2><p>Memória independente dos dados cadastrados nesta etapa.</p></div><span class="section-icon">▦</span></div>
+ <div class="memory-clear-row"><button type="button" class="btn danger" data-clear-all-memory="depositos">Limpar toda a memória</button></div><div id="summary-depositos" class="totals"></div><div class="result" id="results-depositos">Nenhum dado nesta memória.</div>
+ <div class="actions" style="margin-top:14px"><button class="btn" data-export-memory="depositos">Exportar memória CSV</button><button class="btn secondary" data-print-memory="depositos">Imprimir / salvar PDF</button></div>
+ </section>
+<section class="panel" data-tab-content="total"><div class="section-heading"><div><div class="eyebrow dark">ETAPA 05</div><h2>Bases e totalização</h2><p>Gerencie a base de índices e exporte os dados do cálculo para conferência.</p></div><span class="section-icon">Σ</span></div>
+<p class="muted">A base extraída do ZIP ContadJus foi carregada automaticamente. Percentuais mensais podem ser zero; fator de correção deve ser positivo. Você ainda pode importar um JSON para substituir/complementar as séries. Valores sem validação oficial integral ficam identificados como base interna.</p>
+<pre style="white-space:pre-wrap;background:#f3f6f8;padding:10px;border-radius:6px">{"series":{"IPCAE":{"2024-01":0.0038},"SELIC":{"2024-01":1.0097},"TAXA_LEGAL":{"2024-08":0.605306}}}</pre>
+<div class="actions"><input type="file" id="importFile" accept=".json,application/json"><button class="btn secondary" id="export">Exportar cálculo (JSON)</button></div>
+<p id="dataStatus" class="muted">Carregando base interna do ContadJus...</p>
+</section><section class="panel memory-panel per-tab-memory" data-memory-content="total" style="margin-top:20px">
+ <div class="section-heading"><div><div class="eyebrow dark">RESULTADO DA ABA</div><h2>Memória de cálculo — Totalização</h2><p>Memória independente dos dados cadastrados nesta etapa.</p></div><span class="section-icon">▦</span></div>
+ <div class="memory-clear-row"><button type="button" class="btn danger" data-clear-all-memory="total">Limpar toda a memória</button></div><div id="summary-total" class="totals"></div><div class="result" id="results-total">Nenhum dado nesta memória.</div>
+ <div class="actions" style="margin-top:14px"><button class="btn" data-export-memory="total">Exportar memória CSV</button><button class="btn secondary" data-print-memory="total">Imprimir / salvar PDF</button></div>
+ </section>
+</div>
+
+</main>
+<div id="selicOverlapModal" class="modal-backdrop" hidden aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="selicModalTitle">
+ <div class="modal-card">
+  <div class="modal-eyebrow">ATENÇÃO · CRITÉRIO DE ATUALIZAÇÃO</div>
+  <h2 id="selicModalTitle">Incidência da SELIC</h2>
+  <p>A SELIC já reúne atualização monetária e juros de mora. Por isso, ela não pode ser acumulada com outro índice de correção monetária nos mesmos meses.</p>
+  <div class="modal-explanation"><b>Como o ContadJus fará o cálculo:</b><ul><li>Antes do início da SELIC: aplica o índice de correção selecionado, quando estiver dentro do período informado.</li><li>Nos meses em que a SELIC incidir: aplica somente a SELIC, sem somar IPCA-E, IPCA ou INPC.</li><li>Fora do período da SELIC: respeita os demais marcos temporais cadastrados.</li></ul></div>
+  <p class="muted">Ao continuar, essa separação será aplicada automaticamente no cálculo e na memória mensal.</p>
+  <div class="modal-actions"><button type="button" class="btn secondary" id="selicModalBack">Voltar e revisar</button><button type="button" class="btn primary-action" id="selicModalContinue">Entendi, continuar</button></div>
+ </div>
+</div>
+<script src="js/engine.js?v=49"></script><script src="js/app.js?v=68"></script><script>
+(function(){
+  const buttons=[...document.querySelectorAll('.tab-button[data-tab]')];
+  const panels=[...document.querySelectorAll('[data-tab-content]')];
+  const memories=[...document.querySelectorAll('[data-memory-content]')];
+  function activate(tab){
+    buttons.forEach(b=>{const active=b.dataset.tab===tab;b.classList.toggle('active',active);b.setAttribute('aria-selected',String(active));b.setAttribute('tabindex',active?'0':'-1');});
+    panels.forEach(p=>{const active=p.dataset.tabContent===tab;p.hidden=!active;p.classList.toggle('hidden',!active);p.setAttribute('aria-hidden',String(!active));if(active){p.style.removeProperty('display');if(tab==='parametros')p.style.display='grid';}});
+    memories.forEach(p=>{const active=p.dataset.memoryContent===tab&&p.dataset.hasContent==='true';p.hidden=!active;p.classList.toggle('hidden',!active);p.setAttribute('aria-hidden',String(!active));});
+    const kind=document.getElementById('kind');
+    if(kind && (tab==='moral'||tab==='materiais')) kind.value=tab==='moral'?'moral':'material';
+  }
+  buttons.forEach((b,i)=>{b.addEventListener('click',()=>activate(b.dataset.tab));b.addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;e.preventDefault();let n=i;if(e.key==='ArrowRight')n=(i+1)%buttons.length;if(e.key==='ArrowLeft')n=(i-1+buttons.length)%buttons.length;if(e.key==='Home')n=0;if(e.key==='End')n=buttons.length-1;buttons[n].focus();activate(buttons[n].dataset.tab);});});
+  activate('parametros');
+})();
+</script>
+</body></html>
