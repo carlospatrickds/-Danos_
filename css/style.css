@@ -323,3 +323,75 @@ input.date-manually-unlocked{border-color:#d39a25!important;background:#fffaf0!i
 .deposit-final-table th,.deposit-final-table td{text-align:center;vertical-align:middle}
 .deposit-final-table td:last-child{font-weight:700}
 @media print{.deposit-final-heading{break-after:avoid}.deposit-final-table{font-size:9pt}}
+
+/* ContadJus v80.0 — identidade visual índigo, verde e platinum */
+:root{
+  --navy:#284C64; --blue:#447D72; --blue2:#353535; --teal:#447D72;
+  --ink:#353535; --muted:#66737b; --line:#D9D9D9; --paper:#FFFFFF;
+  --soft:#F4F6F5; --pale:#EAF0ED; --cj-indigo:#284C64; --cj-green:#447D72;
+  --cj-white:#FFFFFF; --cj-platinum:#D9D9D9; --cj-jet:#353535;
+  color:var(--cj-jet); background:var(--cj-white);
+}
+body{background:#F4F5F4;color:#353535}
+.top{background:linear-gradient(112deg,#284C64 0%,#284C64 58%,#447D72 100%);color:#fff}
+.eyebrow.dark{color:#447D72}
+.top h1 span{color:#D9D9D9}
+.page-intro h2,.panel h2,.section-heading h2,.form-block-title h3,.summary-title h3{color:#284C64}
+.intro-mark-icon,.section-icon{background:#EAF0ED;color:#447D72;border-color:#D9D9D9}
+.notice{background:#F4F6F5;border-color:#D9D9D9;color:#353535}
+.notice-icon{background:#D9D9D9;color:#284C64}
+.tabbar{grid-template-columns:repeat(7,minmax(0,1fr));background:#F0F1F0;border-color:#D9D9D9}
+.tab-button{color:#353535}
+.tab-button:hover{background:#EAF0ED;color:#284C64}
+.tab-button[aria-selected=true],.tab-button.active{background:#284C64;border-color:#284C64;color:#fff}
+.tab-number{background:#D9D9D9;color:#284C64}
+.tab-button[aria-selected=true] .tab-number{background:#447D72;color:#fff}
+.btn{background:#447D72;border-color:#447D72;color:#fff;box-shadow:0 3px 7px #447D7218}
+.btn:hover{background:#35665d;border-color:#35665d;box-shadow:0 5px 12px #447D7220}
+.btn.secondary{background:#fff;border-color:#D9D9D9;color:#284C64}
+.btn.secondary:hover{background:#F4F6F5;border-color:#447D72;color:#284C64}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:#447D72;box-shadow:0 0 0 3px #447D7220}
+.step-chip{background:#284C64;color:#fff}
+#singleRubric .field:has(#amount) label{color:#284C64}
+#amount{color:#284C64;background:#F8FAF9}
+.total{background:linear-gradient(135deg,#EAF0ED,#F8FAF9);border-color:#D9D9D9}
+.total:before{background:#447D72}
+.total strong{color:#284C64}
+.result th,.summary-table th,.monthly-audit th,.audit-detail th{background:#EAF0ED;color:#284C64;border-color:#D9D9D9}
+.summary-table td,.monthly-audit td,.result td{border-color:#D9D9D9;color:#353535}
+.summary-table tbody tr:not(.rubric-band):nth-child(even){background:#F4F5F4}
+.summary-table tbody tr:not(.rubric-band):hover{background:#EAF0ED}
+.summary-table .rubric-band td{background:#284C64;color:#fff;border-color:#284C64}
+.rubric-band .compact{color:#284C64}
+.trace-icon{background:#EAF0ED;color:#447D72;border-color:#D9D9D9}
+.trace-icon:hover,.trace-icon.is-open{background:#447D72;color:#fff;border-color:#447D72}
+.audit-detail{border-left-color:#447D72}
+.memory-views{background:#F0F1F0;border-color:#D9D9D9}
+.memory-view{color:#284C64}
+.memory-view.active{color:#447D72}
+.parameter-memory h4,.deposit-memory h4{color:#284C64}
+.inline-note{background:#F4F6F5;border-color:#D9D9D9;color:#353535}
+.inline-note b{color:#284C64}
+.rubric-form,.deposit-form,.interest-period{background:#F8FAF9;border-color:#D9D9D9}
+.form-block-title{border-color:#D9D9D9}
+.modal-card{border-color:#D9D9D9;color:#353535}
+.modal-eyebrow,.modal-card h2{color:#284C64}
+.modal-explanation{background:#EAF0ED;border-color:#D9D9D9}
+.status-dot{background:#447D72;box-shadow:0 0 0 4px #447D7220}
+.version-pill{border-color:#ffffff55;background:#ffffff12}
+@media(max-width:1050px){.tabbar{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:620px){.tabbar{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+
+/* ContadJus v80.1 — remoção do amarelo e simplificação da marca */
+.top-inner{gap:0}
+.brand-copy{padding-left:0}
+.brand-mark{display:none!important}
+.btn.danger,#clearScenario{background:#D9D9D9!important;border-color:#D9D9D9!important;color:#284C64!important;box-shadow:none!important}
+.btn.danger:hover,#clearScenario:hover{background:#c9cfd1!important;border-color:#c9cfd1!important;color:#284C64!important}
+.tab-number,.step-chip{background:#447D72!important;color:#FFFFFF!important;border-color:#35665d!important;box-shadow:none!important}
+.tab-button[aria-selected=true] .tab-number,.tab-button.active .tab-number{background:#447D72!important;color:#FFFFFF!important;border-color:#35665d!important}
+input.date-manually-unlocked,.date-manually-unlocked{border-color:#447D72!important;background:#F4F7F5!important;box-shadow:0 0 0 2px rgba(68,125,114,.14)!important}
+.date-lock-control{border-color:#D9D9D9!important;background:#F4F6F5!important;color:#284C64!important}
+.remove-interest-period,.btn.warning{background:#F4F6F5!important;border-color:#D9D9D9!important;color:#284C64!important}
+.composition-card,.description-card{background:#F4F6F5!important;border-color:#D9D9D9!important}
