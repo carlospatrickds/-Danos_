@@ -174,16 +174,43 @@ function updateDefendantDeposits(defendantDeposits,base,series,rubrics,settings,
  const ordered=[...(defendantDeposits||[])].sort((a,b)=>month(a.date).localeCompare(month(b.date)));
  if(!ordered.length)return {rows:[],balance:0,excess:0,initial:0};
  const first=month(ordered[0].date);
- // A condenação inicial é calculada até a competência anterior ao primeiro depósito.
- const initialBase=first+'-01';
+ // A condenação inicial é apurada até a competência imediatamente anterior
+ // ao primeiro depósito. Para preservar a regra da competência final neutra,
+ // a competência do primeiro depósito é usada como mês terminal (fator 1,0000),
+ // permitindo que o mês anterior receba correção e juros normalmente.
+ const initialBase=nextMonth(first)+'-01';
  const initialSettings={...settings,allowTruncatedPeriods:true};
- const initialRows=rubrics.map(r=>calc({...r,correctionEndDate:previousMonth(first),interestEndDate:previousMonth(first)},initialBase,series,initialSettings));
+ const initialRows=rubrics.map(r=>calc({...r,correctionEndDate:first,interestEndDate:first},initialBase,series,initialSettings));
  const initialGross=money(initialRows.reduce((a,r)=>a+r.total,0));
  const fees=money(settings.feesEnabled?initialGross*(Number(feesPercent)||0)/100:0);
  let balance=money(initialGross+fees), excess=0, cursor=first, rows=[];
  const reference=rubrics.find(r=>Array.isArray(r.correctionPeriods)&&r.correctionPeriods.length);
  const periods=reference?[...reference.correctionPeriods].sort((a,b)=>a.start.localeCompare(b.start)):[];
- function update(amount,start,end){let value=amount, factor=1, trace=[];if(!start||!end||start>end)return {value:money(value),factor,trace};for(const m of months(start,end)){const period=periods.find(p=>m>=p.start&&m<=(p.end||end));if(!period||period.type==="NONE")continue;const type=period.type;let f;if(["SELIC_PERCENT"].includes(type)){const v=factorFor(series,type,m);f=1+v/100;}else if(["SELIC","SELIC_FACTOR"].includes(type)){f=factorFor(series,"SELIC_FACTOR",m);}else if(type==="TAXA_LEGAL"||type==="TAXA_LEGAL_PREVIDENCIARIA"){const v=factorFor(series,type,m);f=1+v/100;}else{f=factorFor(series,type,m);}value*=f;factor*=f;trace.push({month:m,type,factor:f,accumulated:factor});}return {value:money(value),factor,trace};}
+ function update(amount,start,end){
+  const opening=money(amount);let factor=1,trace=[];
+  if(!start||!end||start>end)return {value:opening,factor,trace};
+  const orderedMonths=months(start,end);
+  const orderedPeriods=[...periods].sort((a,b)=>a.start.localeCompare(b.start));
+  const lastPeriod=orderedPeriods[orderedPeriods.length-1];
+  for(const m of orderedMonths){
+   // Reaproveita o encadeamento de correção configurado nas rubricas materiais.
+   // O termo final da rubrica limita a apuração original, mas não pode truncar
+   // a atualização do saldo entre depósitos. Se o intervalo avançar além do
+   // último período cadastrado, prolonga-se o último critério de correção.
+   let period=orderedPeriods.find(p=>m>=p.start&&m<=(p.end||end));
+   if(!period&&lastPeriod&&m>String(lastPeriod.end||lastPeriod.start)) period=lastPeriod;
+   if(!period||period.type==="NONE")continue;
+   const type=period.type;let f;
+   if(type==="SELIC_PERCENT"){const v=factorFor(series,type,m);f=1+v/100;}
+   else if(type==="SELIC"||type==="SELIC_FACTOR"){f=factorFor(series,"SELIC_FACTOR",m);}
+   else if(type==="TAXA_LEGAL"||type==="TAXA_LEGAL_PREVIDENCIARIA"){const v=factorFor(series,type,m);f=1+v/100;}
+   else{f=factorFor(series,type,m);}
+   factor*=f;trace.push({month:m,type,factor:f,accumulated:factor});
+  }
+  // Como nos danos materiais, os fatores mensais são acumulados por competência
+  // e o fator acumulado é aplicado uma única vez ao saldo de abertura.
+  return {value:money(opening*factor),factor,trace};
+ }
  ordered.forEach((d,i)=>{
   const comp=month(d.date);if(!/^\d{4}-\d{2}$/.test(comp))throw Error("Data inválida em depósito do réu.");
   const before=previousMonth(comp);

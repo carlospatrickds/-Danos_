@@ -235,6 +235,8 @@
   clone.querySelectorAll('button,.trace-icon,.compact,[data-del-id],[data-deldep]').forEach(el=>el.remove());
   clone.querySelectorAll('[hidden]').forEach(el=>el.remove());
   clone.querySelectorAll('.rubric-months-row').forEach(el=>el.remove());
+  // No relatório institucional, retirar textos auxiliares da interface interativa.
+  clone.querySelectorAll('.summary-title p,.audit-legend').forEach(el=>el.remove());
   return clone.innerHTML.trim();
  };
  const hasRows=id=>{

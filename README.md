@@ -1,14 +1,9 @@
-# ContadJus v79.0
+# ContadJus v79.2
 
-Versão baseada na v78.9.
+Versão com correção dos marcos temporais de atualização do saldo remanescente entre depósitos do réu. A atualização usa os fatores mensais do critério de correção configurado, acumulados por competência, e aplica o fator acumulado uma única vez. A competência do depósito seguinte permanece neutra.
 
-## Novidade
-Memória transparente dos depósitos do réu: demonstra, entre cada abatimento e após o último depósito, os índices aplicados em cada competência, os fatores mensais e o fator acumulado que explicam a evolução do saldo.
+Consulte `CHANGELOG_v79_2.md` para o detalhamento e execute `iniciar.bat` para abrir o sistema localmente.
 
-## Execução
-Extraia o ZIP e execute `iniciar.bat`.
 
-## Validação
-- Sintaxe de `js/app.js` e `js/engine.js` verificada.
-- Testes de regressão existentes executados.
-- Teste específico da trilha de índices dos depósitos aprovado.
+## v79.5
+Ajuste exclusivo do relatório institucional: remoção dos textos auxiliares da interface interativa.
