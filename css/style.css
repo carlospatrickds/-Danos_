@@ -212,3 +212,59 @@ html,body{background:var(--cj-ivory);color:var(--cj-text)}
 .chain-memory-text{margin-top:12px;padding:2px 0 4px;color:#52615b;font-size:.9rem;line-height:1.55}
 .chain-memory-line{margin:3px 0}
 .chain-memory-line strong{color:#244b3a;font-weight:700}
+
+/* v77.4 — reorganização da etapa Parâmetros e navegação fixa */
+.workspace-sticky{position:sticky;top:0;z-index:500;background:var(--cj-ivory);padding:10px 0 7px;margin-top:-1px;border-bottom:1px solid rgba(221,215,201,.75);box-shadow:0 5px 12px rgba(45,54,37,.045)}
+.workspace-sticky .page-intro{margin-bottom:9px}
+.workspace-sticky .page-intro h2{font-size:26px}
+.workspace-sticky .notice{margin-bottom:10px;padding:8px 12px}
+.workspace-sticky .notice p{line-height:1.35}
+.workspace-sticky .tabbar{min-height:0;padding:3px;gap:4px;margin:0;border-radius:9px}
+.workspace-sticky .tab-button{min-height:38px;padding:6px 9px;gap:7px;font-size:12px;border-radius:7px}
+.workspace-sticky .tab-number{width:20px;height:20px;flex-basis:20px;border-radius:6px;font-size:9px}
+.parameters-panel{display:block!important}
+.parameters-panel>.scenario-tools{display:flex;align-items:center;justify-content:space-between;gap:20px;width:100%;min-height:0;margin:0 0 15px!important;padding:10px 14px;background:#f1f6ee;border-color:#dbe7d8}
+.scenario-copy{min-width:0;flex:1}
+.scenario-copy h3{margin:0 0 2px;font-size:14px}
+.scenario-copy p{margin:0 0 2px;max-width:850px}
+.scenario-copy small{display:block}
+.scenario-actions{flex:0 0 auto;justify-content:flex-end}
+.parameters-panel>.section-heading{margin-bottom:14px}
+.parameter-block{padding:15px 16px;border:1px solid #e1e4d8;border-radius:11px;margin:0 0 13px;min-width:0}
+.identity-block{background:#f7faf4}
+.date-profile-block{background:#f4f8f8}
+.composition-description-block{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:13px;padding:0;border:0;background:transparent}
+.composition-card,.description-card{padding:15px 16px;border:1px solid #e4e0d2;border-radius:11px;background:#fffaf0;min-width:0}
+.description-card{background:#f4f7f4}
+.block-title{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.block-title>span{display:grid;place-items:center;width:27px;height:27px;flex:0 0 27px;border-radius:8px;background:#e1efe4;color:var(--cj-green-dark);font-size:11px;font-weight:850}
+.block-title h3{margin:0;color:#234633;font-size:14px}
+.block-title p{margin:2px 0 0;color:#748076;font-size:11px}
+.identity-fields{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 13px}
+.identity-fields .field{margin-bottom:8px}
+.identity-fields .defendants-field{grid-column:1/-1}
+.identity-fields textarea{min-height:54px}
+.legal-details{margin-top:4px;border:1px solid #dce4d8;border-radius:9px;background:#fff;padding:0 12px}
+.legal-details summary{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:39px;cursor:pointer;list-style:none;color:#31533d;font-size:12px;font-weight:750}
+.legal-details summary::-webkit-details-marker{display:none}
+.legal-details summary:after{content:'＋';font-size:17px;color:var(--cj-green-dark)}
+.legal-details[open] summary:after{content:'−'}
+.legal-details summary span{margin-left:auto;color:#829087;font-size:10px;font-weight:500}
+.legal-details-content{display:grid;grid-template-columns:minmax(220px,.8fr) minmax(0,1.5fr);gap:0 13px;padding:10px 0 2px;border-top:1px solid #edf0e9}
+.legal-details-content .muted{grid-column:1/-1;margin:0 0 8px}
+.date-profile-block .row{gap:14px}
+.date-profile-block .field{margin-bottom:8px}
+.composition-card .choice-row{margin-bottom:8px;background:#fff}
+.composition-card>.muted{display:block}
+.description-card .field{margin:0}
+.defendant-deposits-block{background:#f6f7f2}
+.defendant-deposits-block .compact-heading{margin-bottom:10px}
+.defendant-deposits-block .field{margin-bottom:9px}
+.defendant-deposit-form{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 13px;padding:12px;background:#fff;border:1px solid #e0e6db;border-radius:9px;margin-bottom:10px}
+.defendant-deposit-form .field{margin:0}
+.additional-settings-block{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;padding:0;border:0;background:transparent}
+.additional-settings-block>.subpanel{margin:0!important;padding:14px;background:#f5f8f2}
+.additional-settings-block>.author-deposits-panel{background:#f3f7f7}
+.additional-settings-block .field{margin-bottom:8px}
+@media(max-width:850px){.parameters-panel>.scenario-tools{align-items:flex-start;flex-direction:column}.scenario-actions{justify-content:flex-start}.defendant-deposit-form{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.workspace-sticky{padding:7px 0 5px}.workspace-sticky .page-intro h2{font-size:22px}.workspace-sticky .intro-mark{display:none}.workspace-sticky .notice{font-size:10px}.workspace-sticky .tabbar{grid-template-columns:repeat(5,minmax(0,1fr));overflow-x:auto}.workspace-sticky .tab-button{justify-content:center;white-space:normal;min-width:0;min-height:34px;padding:4px 3px;font-size:10px;gap:3px}.workspace-sticky .tab-number{width:17px;height:17px;flex-basis:17px}.workspace-sticky .tab-button:last-child{grid-column:auto}.identity-fields,.legal-details-content,.composition-description-block,.additional-settings-block{grid-template-columns:1fr}.identity-fields .defendants-field{grid-column:auto}.legal-details summary span{display:none}.defendant-deposit-form{grid-template-columns:1fr}.parameters-panel{padding:12px}}

@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<link rel="stylesheet" href="css/style.css?v=77"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="css/style.css?v=77.4"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ContadJus — Liquidação Cível</title>
 
 
@@ -23,10 +23,11 @@
   <div class="top-inner">
     <div class="brand-mark" aria-hidden="true">CJ</div>
     <div class="brand-copy"><div class="eyebrow">CONTADORIA JUDICIAL · FERRAMENTA DE TRABALHO</div><h1>Contad<span>Jus</span> <i>/</i> Liquidação Cível</h1><p>Atualização de condenações, rubricas e abatimentos em um único fluxo de trabalho.</p></div>
-    <div class="top-meta"><span class="status-dot"></span><span>Ambiente local</span><span class="version-pill">v74 · cenários e auditoria de períodos</span></div>
+    <div class="top-meta"><span class="status-dot"></span><span>Ambiente local</span><span class="version-pill">v77.4 · parâmetros reorganizados</span></div>
   </div>
 </header>
 <main class="wrap">
+<div class="workspace-sticky">
 <div class="page-intro"><div><div class="eyebrow dark">ESPAÇO DE CÁLCULO</div><h2>Nova liquidação</h2><p>Preencha os dados do processo, configure cada rubrica e confira a memória antes de exportar.</p></div><div class="intro-mark"><span class="intro-mark-icon">▤</span><span><b>Conferência técnica</b><small>Índices e critérios dependem do título judicial</small></span></div></div>
 <div class="notice"><span class="notice-icon">i</span><div><b>Importante para a conferência</b><p>Este módulo é independente do motor previdenciário. Confira o título judicial, as séries mensais e o enquadramento jurídico antes de utilizar os resultados em uma peça ou protocolo.</p></div></div>
 <nav class="tabbar" role="tablist" aria-label="Etapas do cálculo">
@@ -36,33 +37,65 @@
 <button class="tab-button" role="tab" aria-selected="false" data-tab="depositos"><span class="tab-number">04</span><span>Depósitos</span></button>
 <button class="tab-button" role="tab" aria-selected="false" data-tab="total"><span class="tab-number">05</span><span>Totalização</span></button>
 </nav>
+</div><!-- /.workspace-sticky -->
 
 <select id="kind" class="hidden" aria-hidden="true" tabindex="-1"><option value="material">Danos materiais — vários descontos</option><option value="material2">Danos materiais — vários descontos em dobro</option><option value="moral" selected>Dano moral — valor único</option><option value="honorarios">Honorários — valor único</option><option value="despesa">Despesa/reembolso — valor único</option></select>
 <div class="grid">
-<section class="panel" data-tab-content="parametros"><div class="subpanel scenario-tools" style="margin-bottom:14px"><h3>Gerenciamento de cenários</h3><p class="muted">Salve os parâmetros, rubricas, períodos e depósitos em arquivo JSON. Os resultados calculados não são incluídos; ao carregar, o cálculo será refeito.</p><div class="actions"><button type="button" class="btn" id="saveScenario">Salvar cenário (JSON)</button><button type="button" class="btn secondary" id="loadScenario">Carregar cenário</button><button type="button" class="btn danger" id="clearScenario">Limpar cenário</button><input type="file" id="scenarioFile" accept=".json,application/json" hidden></div><small class="muted" id="scenarioStatus" aria-live="polite">Formato de cenário v1.</small></div><div class="section-heading"><div><div class="eyebrow dark">ETAPA 01</div><h2>Identificação do processo</h2><p>Os dados gerais identificam a liquidação e registram o contexto jurídico usado na conferência.</p></div><span class="section-icon">⌕</span></div>
-<div class="field"><label>Número do processo</label><input id="processNumber" placeholder="Ex.: 0000000-00.0000.4.05.8300"></div>
-<div class="field"><label>Parte autora</label><input id="claimantName" placeholder="Nome completo da parte autora"></div>
-<div class="field"><label>Réus (um por linha)</label><textarea id="defendants" rows="3" placeholder="Nome do réu 1&#10;Nome do réu 2"></textarea></div>
-<div class="field"><label>Natureza do devedor</label><select id="debtorNature"><option value="fazenda">Fazenda Pública</option><option value="nao-fazenda">Não Fazenda Pública</option><option value="misto">Responsabilidade mista / subsidiária</option></select></div>
-<div class="field"><label>Enquadramento / fundamento jurídico</label><input id="debtorBasis" placeholder="Ex.: ente público subsidiário, natureza da condenação, título judicial"></div>
-<p class="muted">Este campo registra o enquadramento para orientar a escolha dos regimes em cada rubrica. Não aplica automaticamente uma regra jurídica sem conferência do título.</p>
-<hr class="section-divider">
-<div class="section-heading compact-heading"><div><div class="eyebrow dark">DEPÓSITOS DO RÉU</div><h3>Depósitos para pagamento ou garantia da condenação</h3><p>Registre separadamente os depósitos efetuados pelo réu. Eles não se confundem com valores devolvidos pelo autor.</p></div></div>
-<div class="field"><label>Houve depósito judicial realizado pelo réu?</label><div class="choice-row"><label><input type="radio" name="hasDefendantDeposit" value="no" checked> Não</label><label><input type="radio" name="hasDefendantDeposit" value="yes"> Sim</label></div></div>
-<div id="defendantDepositFields" hidden>
- <div id="defendantDepositForms"><div class="deposit-form defendant-deposit-form row"><div class="field"><label>Valor depositado (R$)</label><input class="defDepositAmount" type="number" min="0" step=".01" value="0"></div><div class="field"><label>Data do depósito</label><input class="defDepositDate" type="date"></div><div class="field"><label>Réu depositante</label><select class="defDepositParty"><option value="">Selecione o réu</option></select></div><div class="field"><label>ID do documento nos autos</label><input class="defDepositDocumentId" placeholder="Número/ID do documento"></div><div class="field"><label>Observação</label><input class="defDepositNote" placeholder="Informação complementar (opcional)"></div></div></div>
- <div class="actions"><button class="btn secondary" id="addDefDepositRow" type="button">＋ Adicionar outro depósito</button><button class="btn" id="registerDefDeposits" type="button">Registrar depósitos do réu</button></div>
- <div id="defendantDeposits"></div>
- <p class="muted">Cada depósito funciona como marco de atualização forçada: a condenação será apurada até a competência anterior ao depósito, comparada ao valor depositado e o saldo devedor ou excedente seguirá para a etapa seguinte. O excedente será corrigido monetariamente, sem juros de mora.</p>
+<section class="panel parameters-panel" data-tab-content="parametros">
+<div class="scenario-tools subpanel">
+  <div class="scenario-copy"><h3>Gerenciamento de cenários</h3><p class="muted">Salve ou carregue os parâmetros, rubricas, períodos e depósitos em arquivo JSON. Os resultados serão recalculados ao carregar.</p><small class="muted" id="scenarioStatus" aria-live="polite">Formato de cenário v1.</small></div>
+  <div class="actions scenario-actions"><button type="button" class="btn" id="saveScenario">Salvar cenário (JSON)</button><button type="button" class="btn secondary" id="loadScenario">Carregar cenário</button><button type="button" class="btn danger" id="clearScenario">Limpar cenário</button><input type="file" id="scenarioFile" accept=".json,application/json" hidden></div>
 </div>
-
-<div class="field"><label>Composição da condenação</label><div class="choice-row"><label><input type="checkbox" id="includeMoral" checked> Dano moral</label><label><input type="checkbox" id="includeMaterial" checked> Dano material</label></div><small class="muted">Somente as abas selecionadas ficarão disponíveis para lançamento.</small></div>
-<div class="subpanel" style="margin-top:14px"><h3>Honorários de sucumbência</h3><div class="field"><label>Houve condenação em honorários de sucumbência?</label><div class="choice-row"><label><input type="radio" name="hasFees" value="no" checked> Não</label><label><input type="radio" name="hasFees" value="yes"> Sim</label></div></div><div id="feesFields" hidden><div class="row"><div class="field"><label>ID do documento da decisão</label><input id="feesDocumentId" placeholder="Número/ID do documento nos autos"></div><div class="field"><label>Percentual (%)</label><input id="feesPercent" type="number" min="0" max="100" step="0.01" placeholder="Ex.: 10"></div></div><p class="muted">Base de cálculo: valor total atualizado da condenação, antes da consideração dos depósitos realizados pelo autor.</p></div></div>
-<div class="subpanel" style="margin-top:14px"><h3>Depósitos realizados pelo autor</h3><div class="field"><label>Houve depósito pelo autor?</label><div class="choice-row"><label><input type="radio" name="hasAuthorDeposit" value="no" checked> Não</label><label><input type="radio" name="hasAuthorDeposit" value="yes"> Sim</label></div></div><div id="authorDepositDecisionFields" hidden><div class="field"><label>A decisão determina a compensação do depósito recebido pelo autor?</label><div class="choice-row"><label><input type="radio" name="compensateAuthorDeposit" value="no" checked> Não</label><label><input type="radio" name="compensateAuthorDeposit" value="yes"> Sim</label></div></div><div class="field" id="compensationDocumentField" hidden><label>ID do documento que determina a compensação</label><input id="compensationDocumentId" placeholder="Número/ID do documento nos autos"></div><p class="muted">Os depósitos serão atualizados monetariamente pelos mesmos índices de correção da condenação, sem juros de mora. A compensação somente será considerada quando determinada judicialmente.</p></div></div>
-<div class="field"><label>Descrição do processo</label><input id="caseName" value="Danos materiais e morais"></div>
-<div class="row"><div class="field"><label>Data-base</label><input type="date" id="baseDate" value="2026-11-01"></div><div class="field"><label>Perfil de atualização</label><select id="profile"><option value="manual">Manual/título judicial (configuração por períodos)</option><option value="civil">Cível comum — IPCA + Taxa Legal (regime legal selecionado)</option><option value="cjf">Condenação geral no perfil Manual CJF 2026</option><option value="custom">Personalizado — índices informados pelo operador</option></select></div></div>
-<div class="field"><label>Nota sobre o título / fundamento do perfil</label><input id="legalBasis" placeholder="Ex.: sentença, evento, lei, tema vinculante"></div>
-<div class="muted">O perfil é apenas um registro de contexto. O protótipo não decide sozinho qual regime jurídico se aplica ao caso.</div>
+<div class="section-heading"><div><div class="eyebrow dark">ETAPA 01</div><h2>Identificação do processo</h2><p>Informe os dados essenciais e configure os critérios gerais da liquidação.</p></div><span class="section-icon">⌕</span></div>
+<div class="parameter-block identity-block">
+  <div class="block-title"><span>01</span><div><h3>Identificação</h3><p>Número do processo, parte autora e réus.</p></div></div>
+  <div class="identity-fields">
+    <div class="field"><label>Número do processo</label><input id="processNumber" placeholder="Ex.: 0000000-00.0000.4.05.8300"></div>
+    <div class="field"><label>Parte autora</label><input id="claimantName" placeholder="Nome completo da parte autora"></div>
+    <div class="field defendants-field"><label>Réus (um por linha)</label><textarea id="defendants" rows="2" placeholder="Nome do réu 1&#10;Nome do réu 2"></textarea></div>
+  </div>
+  <details class="legal-details"><summary>Natureza do devedor e enquadramento jurídico <span>Expandir para configurar</span></summary>
+    <div class="legal-details-content">
+      <div class="field"><label>Natureza do devedor</label><select id="debtorNature"><option value="fazenda">Fazenda Pública</option><option value="nao-fazenda">Não Fazenda Pública</option><option value="misto">Responsabilidade mista / subsidiária</option></select></div>
+      <div class="field"><label>Enquadramento / fundamento jurídico</label><input id="debtorBasis" placeholder="Ex.: ente público subsidiário, natureza da condenação, título judicial"></div>
+      <p class="muted">Registre o enquadramento para orientar a escolha dos regimes em cada rubrica. A aplicação jurídica deve ser conferida com o título judicial.</p>
+    </div>
+  </details>
+</div>
+<div class="parameter-block date-profile-block">
+  <div class="block-title"><span>02</span><div><h3>Critérios gerais da atualização</h3><p>Defina a data de referência e o perfil utilizado na liquidação.</p></div></div>
+  <div class="row">
+    <div class="field"><label>Data-base</label><input type="date" id="baseDate" value="2026-11-01"></div>
+    <div class="field"><label>Perfil de atualização</label><select id="profile"><option value="manual">Manual/título judicial (configuração por períodos)</option><option value="civil">Cível comum — IPCA + Taxa Legal (regime legal selecionado)</option><option value="cjf">Condenação geral no perfil Manual CJF 2026</option><option value="custom">Personalizado — índices informados pelo operador</option></select></div>
+  </div>
+  <div class="field"><label>Nota sobre o título / fundamento do perfil</label><input id="legalBasis" placeholder="Ex.: sentença, evento, lei, tema vinculante"></div>
+  <p class="muted">O perfil é apenas um registro de contexto. O sistema não presume o regime jurídico aplicável.</p>
+</div>
+<div class="parameter-block composition-description-block">
+  <div class="composition-card">
+    <div class="block-title"><span>03</span><div><h3>Composição da condenação</h3><p>Selecione as rubricas que serão calculadas.</p></div></div>
+    <div class="choice-row"><label><input type="checkbox" id="includeMoral" checked> Dano moral</label><label><input type="checkbox" id="includeMaterial" checked> Dano material</label></div>
+    <small class="muted">As abas não selecionadas ficarão indisponíveis para lançamento.</small>
+  </div>
+  <div class="description-card">
+    <div class="block-title"><span>04</span><div><h3>Descrição do processo</h3><p>Identifique o objeto desta liquidação.</p></div></div>
+    <div class="field"><label>Descrição</label><input id="caseName" value="Danos materiais e morais" placeholder="Ex.: diferenças e indenização"></div>
+  </div>
+</div>
+<div class="parameter-block defendant-deposits-block">
+  <div class="section-heading compact-heading"><div><div class="eyebrow dark">DEPÓSITOS DO RÉU</div><h3>Depósitos para pagamento ou garantia da condenação</h3><p>Registre separadamente os depósitos efetuados pelo réu. Eles não se confundem com valores devolvidos pelo autor.</p></div></div>
+  <div class="field"><label>Houve depósito judicial realizado pelo réu?</label><div class="choice-row"><label><input type="radio" name="hasDefendantDeposit" value="no" checked> Não</label><label><input type="radio" name="hasDefendantDeposit" value="yes"> Sim</label></div></div>
+  <div id="defendantDepositFields" hidden>
+    <div id="defendantDepositForms"><div class="deposit-form defendant-deposit-form row"><div class="field"><label>Valor depositado (R$)</label><input class="defDepositAmount" type="number" min="0" step=".01" value="0"></div><div class="field"><label>Data do depósito</label><input class="defDepositDate" type="date"></div><div class="field"><label>Réu depositante</label><select class="defDepositParty"><option value="">Selecione o réu</option></select></div><div class="field"><label>ID do documento nos autos (opcional)</label><input class="defDepositDocumentId" placeholder="Número/ID do documento"></div><div class="field"><label>Observação (opcional)</label><input class="defDepositNote" placeholder="Informação complementar"></div></div></div>
+    <div class="actions"><button class="btn secondary" id="addDefDepositRow" type="button">＋ Adicionar outro depósito</button><button class="btn" id="registerDefDeposits" type="button">Registrar depósitos do réu</button></div>
+    <div id="defendantDeposits"></div>
+    <p class="muted">Cada depósito funciona como marco de atualização: a condenação será apurada até a competência anterior, comparada ao depósito e o saldo seguirá para a etapa seguinte.</p>
+  </div>
+</div>
+<div class="parameter-block additional-settings-block">
+  <div class="subpanel fees-panel"><h3>Honorários de sucumbência</h3><div class="field"><label>Houve condenação em honorários de sucumbência?</label><div class="choice-row"><label><input type="radio" name="hasFees" value="no" checked> Não</label><label><input type="radio" name="hasFees" value="yes"> Sim</label></div></div><div id="feesFields" hidden><div class="row"><div class="field"><label>ID do documento da decisão</label><input id="feesDocumentId" placeholder="Número/ID do documento nos autos"></div><div class="field"><label>Percentual (%)</label><input id="feesPercent" type="number" min="0" max="100" step="0.01" placeholder="Ex.: 10"></div></div><p class="muted">Base de cálculo: valor total atualizado da condenação, antes dos depósitos.</p></div></div>
+  <div class="subpanel author-deposits-panel"><h3>Depósitos realizados pelo autor</h3><div class="field"><label>Houve depósito pelo autor?</label><div class="choice-row"><label><input type="radio" name="hasAuthorDeposit" value="no" checked> Não</label><label><input type="radio" name="hasAuthorDeposit" value="yes"> Sim</label></div></div><div id="authorDepositDecisionFields" hidden><div class="field"><label>A decisão determina a compensação do depósito recebido pelo autor?</label><div class="choice-row"><label><input type="radio" name="compensateAuthorDeposit" value="no" checked> Não</label><label><input type="radio" name="compensateAuthorDeposit" value="yes"> Sim</label></div></div><div class="field" id="compensationDocumentField" hidden><label>ID do documento que determina a compensação</label><input id="compensationDocumentId" placeholder="Número/ID do documento nos autos"></div><p class="muted">Atualização monetária pelos mesmos índices da condenação, sem juros de mora. A compensação depende de determinação judicial.</p></div></div>
+</div>
 </section><section class="panel memory-panel per-tab-memory" data-memory-content="parametros" style="margin-top:20px">
  <div class="section-heading"><div><div class="eyebrow dark">RESULTADO DA ABA</div><h2>Memória de cálculo — Parâmetros</h2><p>Memória independente dos dados cadastrados nesta etapa.</p></div><span class="section-icon">▦</span></div>
  <div class="memory-clear-row"><button type="button" class="btn danger" data-clear-all-memory="parametros">Limpar toda a memória</button></div><div id="summary-parametros" class="totals"></div><div class="result" id="results-parametros">Nenhum dado nesta memória.</div>
