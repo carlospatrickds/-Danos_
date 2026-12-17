@@ -23,7 +23,7 @@
   <div class="top-inner">
     <div class="brand-mark" aria-hidden="true">CJ</div>
     <div class="brand-copy"><div class="eyebrow">CONTADORIA JUDICIAL · FERRAMENTA DE TRABALHO</div><h1>Contad<span>Jus</span> <i>/</i> Liquidação Cível</h1><p>Atualização de condenações, rubricas e abatimentos em um único fluxo de trabalho.</p></div>
-    <div class="top-meta"><span class="status-dot"></span><span>Ambiente local</span><span class="version-pill">v77.4 · parâmetros reorganizados</span></div>
+    <div class="top-meta"><span class="status-dot"></span><span>Ambiente local</span><span class="version-pill">v78.8 · relatórios institucionais</span></div>
   </div>
 </header>
 <main class="wrap">
@@ -36,6 +36,7 @@
 <button class="tab-button" role="tab" aria-selected="false" data-tab="materiais"><span class="tab-number">03</span><span>Danos materiais</span></button>
 <button class="tab-button" role="tab" aria-selected="false" data-tab="depositos"><span class="tab-number">04</span><span>Depósitos</span></button>
 <button class="tab-button" role="tab" aria-selected="false" data-tab="total"><span class="tab-number">05</span><span>Totalização</span></button>
+<button class="tab-button" role="tab" aria-selected="false" data-tab="relatorios"><span class="tab-number">06</span><span>Relatórios</span></button>
 </nav>
 </div><!-- /.workspace-sticky -->
 
@@ -50,7 +51,7 @@
 <div class="parameter-block identity-block">
   <div class="block-title"><span>01</span><div><h3>Identificação</h3><p>Número do processo, parte autora e réus.</p></div></div>
   <div class="identity-fields">
-    <div class="field"><label>Número do processo</label><input id="processNumber" placeholder="Ex.: 0000000-00.0000.4.05.8300"></div>
+    <div class="field"><label>Número do processo</label><input id="processNumber" inputmode="numeric" autocomplete="off" maxlength="25" placeholder="0000000-00.0000.4.05.0000"></div>
     <div class="field"><label>Parte autora</label><input id="claimantName" placeholder="Nome completo da parte autora"></div>
     <div class="field defendants-field"><label>Réus (um por linha)</label><textarea id="defendants" rows="2" placeholder="Nome do réu 1&#10;Nome do réu 2"></textarea></div>
   </div>
@@ -62,7 +63,9 @@
     </div>
   </details>
 </div>
-<div class="parameter-block date-profile-block">
+<details class="legal-details criteria-details">
+  <summary>Critérios gerais da atualização <span>Expandir para configurar</span></summary>
+  <div class="parameter-block date-profile-block">
   <div class="block-title"><span>02</span><div><h3>Critérios gerais da atualização</h3><p>Defina a data de referência e o perfil utilizado na liquidação.</p></div></div>
   <div class="row">
     <div class="field"><label>Data-base</label><input type="date" id="baseDate" value="2026-11-01"></div>
@@ -70,7 +73,8 @@
   </div>
   <div class="field"><label>Nota sobre o título / fundamento do perfil</label><input id="legalBasis" placeholder="Ex.: sentença, evento, lei, tema vinculante"></div>
   <p class="muted">O perfil é apenas um registro de contexto. O sistema não presume o regime jurídico aplicável.</p>
-</div>
+  </div>
+</details>
 <div class="parameter-block composition-description-block">
   <div class="composition-card">
     <div class="block-title"><span>03</span><div><h3>Composição da condenação</h3><p>Selecione as rubricas que serão calculadas.</p></div></div>
@@ -131,7 +135,6 @@
 
 <div id="bulkMaterial">
   <div class="field"><label>Cole os descontos materiais (uma linha por competência)</label><textarea id="bulkValues" rows="5" placeholder="MM/AAAA; valor&#10;01/2024; 100,00"></textarea></div>
-  <div class="field"><label>2. Encadeamento dos juros</label><div class="interest-periods" id="bulkInterestPeriods"><div class="row interest-period"><div class="field"><label>Início dos juros</label><input type="month" class="interest-start" value="2024-03"></div><div class="field"><label>Final dos juros</label><input type="month" class="interest-end"></div><div class="field"><label>Juros</label><div class="select-plus"><select class="interest-type"><option value="SELIC_PERCENT">SELIC percentual (juros)</option><option value="TAXA_LEGAL">Taxa Legal</option><option value="TAXA_LEGAL_PREVIDENCIARIA">Taxa Legal Previdenciária</option><option value="SELIC">SELIC como índice único</option><option value="FIX05">0,5% ao mês</option><option value="FIX1">1% ao mês</option><option value="NONE">Sem juros</option></select><button type="button" class="btn secondary add-interest-period" title="Adicionar outro período">＋</button></div></div></div></div>
   <div class="field material-correction-section">
     <label>1. Encadeamento da correção monetária</label>
     <div class="muted">Os períodos definem qual índice será aplicado em cada competência. Cada parcela inicia sua própria correção na competência em que ocorreu; o início abaixo é apenas a referência inicial do encadeamento. Cadastre novos períodos quando o índice mudar, sem sobreposição.</div>
@@ -140,13 +143,13 @@
     </div>
   </div>
   <div class="field material-correction-end-field">
-    <label>Índice de correção e termo final da correção / Data de atualização (MM/AAAA) <span aria-hidden="true">*</span></label>
     <div class="row material-final-correction-row">
       <div class="field"><label for="bulkCorrectionType">Índice de correção</label><div class="select-plus"><select id="bulkCorrectionType" class="correction-type"><option value="IPCAE">IPCA-E/IPCA-15</option><option value="IPCA">IPCA</option><option value="INPC">INPC</option><option value="NONE">Sem correção</option></select><button type="button" class="btn secondary add-material-correction-period" title="Adicionar período anterior">＋</button></div></div>
       <div class="field"><label for="bulkCorrectionEndDate">Termo final da correção</label><input type="month" id="bulkCorrectionEndDate" required aria-describedby="bulkCorrectionHelp"></div>
     </div>
     <small id="bulkCorrectionHelp" class="muted">O índice selecionado será aplicado até o termo final. Ao adicionar outro período, informe o término do índice anterior; o último período terminará automaticamente nesta data. O mês da data-base não será incluído.</small>
   </div>
+  <div class="field"><label>2. Encadeamento dos juros</label><div class="interest-periods" id="bulkInterestPeriods"><div class="row interest-period"><div class="field"><label>Início dos juros</label><input type="month" class="interest-start" value="2024-03"></div><div class="field"><label>Final dos juros</label><input type="month" class="interest-end"></div><div class="field"><label>Juros</label><div class="select-plus"><select class="interest-type"><option value="SELIC_PERCENT">SELIC percentual (juros)</option><option value="TAXA_LEGAL">Taxa Legal</option><option value="TAXA_LEGAL_PREVIDENCIARIA">Taxa Legal Previdenciária</option><option value="SELIC">SELIC como índice único</option><option value="FIX05">0,5% ao mês</option><option value="FIX1">1% ao mês</option><option value="NONE">Sem juros</option></select><button type="button" class="btn secondary add-interest-period" title="Adicionar outro período">＋</button></div></div></div></div>
   <button class="btn" id="addBulk">Adicionar todos os descontos</button>
 </div>
 </section><section class="panel memory-panel per-tab-memory" data-memory-content="materiais" style="margin-top:20px">
@@ -173,6 +176,17 @@
  <div class="memory-clear-row"><button type="button" class="btn danger" data-clear-all-memory="total">Limpar toda a memória</button></div><div id="summary-total" class="totals"></div><div class="result" id="results-total">Nenhum dado nesta memória.</div>
  <div class="actions" style="margin-top:14px"><button class="btn" data-export-memory="total">Exportar memória CSV</button><button class="btn secondary" data-print-memory="total">Imprimir / salvar PDF</button></div>
  </section>
+<section class="panel report-panel" data-tab-content="relatorios">
+ <div class="section-heading"><div><div class="eyebrow dark">DOCUMENTO INSTITUCIONAL</div><h2>Relatórios</h2><p>Selecione as memórias que devem compor o demonstrativo e gere um PDF em formato institucional, sem cores.</p></div><span class="section-icon">▤</span></div>
+ <div class="report-options">
+  <label><input type="checkbox" id="reportMoral" checked> Memória resumida — dano moral</label>
+  <label><input type="checkbox" id="reportMaterial" checked> Memória resumida — danos materiais</label>
+  <label><input type="checkbox" id="reportTotal" checked> Memória do totalizador</label>
+ </div>
+ <div class="inline-note"><b>Observação</b><span>Somente serão incluídas as memórias que possuírem dados calculados. O relatório utilizará os resultados atuais do motor, sem refazer ou modificar os critérios da liquidação.</span></div>
+ <div class="actions"><button type="button" class="btn" id="generateInstitutionalPdf">Gerar PDF</button></div>
+ <p class="muted" id="reportStatus">O PDF será aberto na janela de impressão do navegador. Selecione “Salvar como PDF”.</p>
+</section>
 </div>
 
 </main>
@@ -186,7 +200,7 @@
   <div class="modal-actions"><button type="button" class="btn secondary" id="selicModalBack">Voltar e revisar</button><button type="button" class="btn primary-action" id="selicModalContinue">Entendi, continuar</button></div>
  </div>
 </div>
-<script src="js/engine.js?v=49"></script><script src="js/app.js?v=74"></script><script>
+<script src="js/engine.js?v=50"></script><script src="js/app.js?v=75"></script><script>
 (function(){
   const buttons=[...document.querySelectorAll('.tab-button[data-tab]')];
   const panels=[...document.querySelectorAll('[data-tab-content]')];
@@ -202,4 +216,66 @@
   activate('parametros');
 })();
 </script>
+
+<style>
+.report-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0;padding:16px;border:1px solid #d7dce0;border-radius:10px;background:#fff}
+.report-options label{display:flex;align-items:center;gap:9px;font-weight:650;color:#263746}
+.report-options input{width:17px;height:17px}
+@media(max-width:760px){.report-options{grid-template-columns:1fr}}
+@media print{.report-print-root{display:block!important}}
+</style>
+<script>
+(function(){
+ 'use strict';
+ const byId=id=>document.getElementById(id);
+ const htmlEsc=value=>String(value??'').replace(/[&<>\"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[ch]));
+ const cleanClone=id=>{
+  const node=byId(id); if(!node) return '';
+  const clone=node.cloneNode(true);
+  clone.querySelectorAll('button,.trace-icon,.compact,[data-del-id],[data-deldep]').forEach(el=>el.remove());
+  clone.querySelectorAll('[hidden]').forEach(el=>el.remove());
+  clone.querySelectorAll('.rubric-months-row').forEach(el=>el.remove());
+  return clone.innerHTML.trim();
+ };
+ const hasRows=id=>{
+  const el=byId(id); if(!el) return false;
+  return !!el.querySelector('tbody tr:not(.empty-results)') && !el.textContent.includes('Nenhuma rubrica cadastrada');
+ };
+ function makeSection(title,view){
+  const summary=cleanClone('summary-'+view), body=cleanClone('results-'+view);
+  if(!summary&&!body) return '';
+  return `<section class="report-section"><h2>${title}</h2>${summary?`<div class="report-totals">${summary}</div>`:''}${body}</section>`;
+ }
+ byId('generateInstitutionalPdf')?.addEventListener('click',()=>{
+  if(!window.lastResult || window.lastCalculationError){alert('Calcule a liquidação antes de gerar o relatório.');return;}
+  const selected=[];
+  if(byId('reportMoral').checked && hasRows('results-moral')) selected.push(makeSection('Memória resumida — Dano moral','moral'));
+  if(byId('reportMaterial').checked && hasRows('results-materiais')) selected.push(makeSection('Memória resumida — Danos materiais','materiais'));
+  if(byId('reportTotal').checked && hasRows('results-total')) selected.push(makeSection('Memória do totalizador','total'));
+  if(!selected.length){alert('Selecione ao menos uma memória que possua dados calculados.');return;}
+  const process=htmlEsc(byId('processNumber')?.value||'Não informado');
+  const claimant=htmlEsc(byId('claimantName')?.value||'Não informado');
+  const defendants=htmlEsc(byId('defendants')?.value||'Não informado');
+  const caseName=htmlEsc(byId('caseName')?.value||'Liquidação cível');
+  const base=byId('baseDate')?.value||'';
+  const baseBR=base?base.split('-').reverse().join('/'):'Não informada';
+  const description=htmlEsc(byId('caseName')?.value||'Liquidação cível');
+  const w=window.open('','_blank');
+  if(!w){alert('O navegador bloqueou a janela do relatório. Permita pop-ups para este endereço e tente novamente.');return;}
+  const html=`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Relatório de liquidação — ${process}</title><style>
+  @page{size:A4 landscape;margin:16mm 13mm 16mm 13mm}*{box-sizing:border-box}body{font:10pt Arial,Helvetica,sans-serif;color:#111;background:#fff;margin:0;line-height:1.35}
+  .doc-header{text-align:center;border-bottom:1.5px solid #222;padding-bottom:12px;margin-bottom:15px}.institution{font-size:10pt;font-weight:700;letter-spacing:.8px;text-transform:uppercase}.doc-title{font-size:16pt;font-weight:700;margin:8px 0 3px}.doc-subtitle{font-size:9pt;color:#333}
+  .identification{display:grid;grid-template-columns:1fr 1fr;gap:5px 20px;border:1px solid #777;padding:10px;margin-bottom:18px}.identification div{min-width:0}.identification b{display:inline-block;min-width:105px}
+  .report-section{margin:0 0 20px;break-inside:auto}.report-section h2{font-size:12pt;border-bottom:1px solid #333;padding:0 0 6px;margin:0 0 9px;break-after:avoid}.report-totals{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 12px}.report-totals .total{border:1px solid #999;padding:6px 9px;min-width:125px;flex:1}.report-totals small{display:block;font-size:8pt}.report-totals strong{font-size:9pt}
+  h3{font-size:10pt;color:#111;margin:8px 0}.summary-title{margin:5px 0 8px}.summary-title p,.table-hint,.audit-legend{color:#333!important}.summary-table-wrap,.monthly-audit-wrap{overflow:visible!important;border:1px solid #777!important;border-radius:0!important}.summary-table,.monthly-audit{width:100%!important;min-width:0!important;border-collapse:collapse!important;font-size:7.5pt!important}.summary-table th,.monthly-audit th{position:static!important;background:#eee!important;color:#111!important;border:1px solid #888!important;padding:5px 4px!important}.summary-table td,.monthly-audit td{border:1px solid #aaa!important;color:#111!important;padding:4px!important;white-space:normal!important}.summary-table .rubric-band td{background:#eee!important;color:#111!important}.summary-table tbody tr:nth-child(even){background:#fff!important}.chain-memory-text{margin:9px 0;font-size:8.5pt}.chain-memory-line{margin:3px 0}.subpanel{border:1px solid #888!important;background:#fff!important;padding:8px!important}.audit-legend{font-size:8pt}.parameter-memory dl{display:grid;grid-template-columns:150px 1fr;gap:4px}.parameter-memory dt{font-weight:bold}.parameter-memory dd{margin:0}.report-footer{border-top:1px solid #777;margin-top:18px;padding-top:7px;font-size:8pt;text-align:center;color:#333}
+  .btn,.actions,.trace-icon,.compact,.audit-detail-row[hidden],.rubric-months-row[hidden]{display:none!important}table{page-break-inside:auto}tr{break-inside:avoid}thead{display:table-header-group}.empty-results{display:none!important}
+  </style></head><body><header class="doc-header"><div class="institution">Contadoria Judicial · ContadJus</div><div class="doc-title">Demonstrativo de liquidação cível</div><div class="doc-subtitle">Memórias resumidas e totalização · Documento para conferência técnica</div></header>
+  <section class="identification"><div><b>Processo:</b> ${process}</div><div><b>Data-base:</b> ${baseBR}</div><div><b>Parte autora:</b> ${claimant}</div><div><b>Réu(s):</b> ${defendants.replace(/\n/g,'; ')}</div><div><b>Descrição do processo:</b> ${description}</div></section>
+  ${selected.join('')}<footer class="report-footer">ContadJus · Demonstrativo gerado a partir dos dados e critérios registrados no sistema.</footer><script>window.addEventListener('load',()=>setTimeout(()=>window.print(),350));<\/script></body></html>`;
+  w.document.open();w.document.write(html);w.document.close();
+  byId('reportStatus').textContent='Relatório preparado. Na janela aberta, escolha “Salvar como PDF”.';
+ });
+})();
+</script>
+
 </body></html>

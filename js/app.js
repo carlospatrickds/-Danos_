@@ -3,9 +3,17 @@
 let rubrics=[],deposits=[],defendantDeposits=[],series={};
 const $=id=>document.getElementById(id);
 const fmt=n=>Number(n).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+function formatDateBR(value){
+ const raw=String(value||"");
+ const m=raw.match(/^(\d{4})-(\d{2})-(\d{2})/);
+ if(m)return `${m[3]}/${m[2]}/${m[1]}`;
+ const br=raw.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+ if(br)return raw;
+ return raw||"Não informada";
+}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 fetch("data/series-contadjus.json").then(r=>r.json()).then(j=>{series=j.series||{};$("dataStatus").textContent="Base interna carregada: IPCA-E, IPCA, INPC, SELIC, Taxa Legal. Extração do projeto; não certificação oficial integral.";run();}).catch(()=>{$("dataStatus").textContent="Base interna não carregada. Abra a pasta extraída do ZIP em navegador que permita carregar JSON local ou use a importação manual.";});
-function renderDeposits(){$("deposits").innerHTML=deposits.map((d,i)=>`<p>${esc(d.date||"Sem data")} — ${fmt(d.amount)} — Doc. ${esc(d.documentId||"não informado")} — ${esc(d.method||"Sem descrição")} <button class="btn secondary" data-deldep="${i}">Excluir</button></p>`).join("");}
+function renderDeposits(){$("deposits").innerHTML=deposits.map((d,i)=>`<p>${esc(formatDateBR(d.date)||"Sem data")} — ${fmt(d.amount)} — Doc. ${esc(d.documentId||"não informado")} — ${esc(d.method||"Sem descrição")} <button class="btn secondary" data-deldep="${i}">Excluir</button></p>`).join("");}
 function chainMemory(items,escapeFn,monthLabel){
  const corr=[],interest=[];
  const add=(target,periods)=>{(periods||[]).forEach(p=>{const key=[p.start||"",p.end||"Até o termo final",p.type||"—"].join("|");if(!target.some(x=>x.key===key))target.push({key,start:p.start,end:p.end,type:p.type});});};
@@ -62,20 +70,30 @@ function run(){
    });
    const rows=filtered.map(({r,i})=>{
     const detailId=`${view}-rubric-months-${i}`;
-    return `<tr class="summary-rubric-row"><td><strong>${esc(r.label)}</strong><small>${esc(r.kind||"Rubrica")}</small></td><td>${money(r.principal)}</td><td>${factor(r.correctionFactor)}</td><td>${money(r.correctionValue)}</td><td>${money(r.corrected)}</td><td>${pct(r.interestMoraPct)}</td><td>${money(r.interestMoraAmount)}</td><td>${pct(Number(r.selicPct||0)+Number(r.taxaLegalPct||0))}</td><td>${money(Number(r.selicAmount||0)+Number(r.taxaLegalAmount||0))}</td><td><strong>${money(r.total)}</strong></td><td><button class="btn secondary compact" data-audit-toggle="${detailId}">ⓘ Conferir meses</button> <button type="button" class="btn secondary compact" data-del-id="${esc(r.id)}" title="Excluir rubrica">Excluir</button></td></tr><tr class="rubric-months-row" id="${detailId}" hidden><td colspan="11"><div class="rubric-months-panel"><div class="rubric-months-heading"><strong>Detalhamento mensal — ${esc(r.label)}</strong><span>Índices e acumulados fornecidos pelo motor de apuração</span></div>${monthlyDetail(r,i,view)}</div></td></tr>`;
+    const sourceRubric=rubrics.find(item=>item.id===r.id);
+    const principalCompetence=monthLabel((sourceRubric?.principalDate||sourceRubric?.correctionDate||"").slice(0,7));
+    return `<tr class="summary-rubric-row"><td><strong>${esc(r.label)}</strong><small>${esc(principalCompetence)}</small></td><td>${money(r.principal)}</td><td>${factor(r.correctionFactor)}</td><td>${money(r.correctionValue)}</td><td>${money(r.corrected)}</td><td>${pct(r.interestMoraPct)}</td><td>${money(r.interestMoraAmount)}</td><td>${pct(Number(r.selicPct||0)+Number(r.taxaLegalPct||0))}</td><td>${money(Number(r.selicAmount||0)+Number(r.taxaLegalAmount||0))}</td><td><strong>${money(r.total)}</strong></td><td><button class="btn secondary compact" data-audit-toggle="${detailId}">ⓘ Conferir meses</button> <button type="button" class="btn secondary compact" data-del-id="${esc(r.id)}" title="Excluir rubrica">Excluir</button></td></tr><tr class="rubric-months-row" id="${detailId}" hidden><td colspan="11"><div class="rubric-months-panel"><div class="rubric-months-heading"><strong>Detalhamento mensal — ${esc(r.label)}</strong><span>Índices e acumulados fornecidos pelo motor de apuração</span></div>${monthlyDetail(r,i,view)}</div></td></tr>`;
    }).join("");
    const resultEl=$("results-"+view),summaryEl=$("summary-"+view);
    if(!resultEl||!summaryEl)return;
    if(view==="parametros"){
-    resultEl.innerHTML=`<div class="parameter-memory"><h4>Parâmetros do processo</h4><dl><dt>Processo</dt><dd>${esc($("processNumber").value||"Não informado")}</dd><dt>Parte autora</dt><dd>${esc($("claimantName").value||"Não informado")}</dd><dt>Réu(s)</dt><dd>${esc($("defendants").value||"Não informado")}</dd><dt>Nome do cálculo</dt><dd>${esc($("caseName").value||"Não informado")}</dd><dt>Data-base</dt><dd>${esc($("baseDate").value||"Não informada")}</dd><dt>Verbas selecionadas</dt><dd>${$("includeMoral").checked?"Dano moral":""}${$("includeMoral").checked&&$("includeMaterial").checked?" + ":""}${$("includeMaterial").checked?"Dano material":""}</dd><dt>Honorários de sucumbência</dt><dd>${document.querySelector('input[name="hasFees"]:checked')?.value==="yes"?(settings.feesEnabled?`${settings.feesPercent}% — Doc. ${esc($("feesDocumentId").value)}`:"Pendente: informe ID da decisão e percentual válido") : "Não informados"}</dd><dt>Compensação de depósito do autor</dt><dd>${document.querySelector('input[name="compensateAuthorDeposit"]:checked')?.value==="yes"?(settings.compensateAuthorDeposits?`Sim — Doc. ${esc($("compensationDocumentId").value)}`:"Pendente: informe o ID da decisão") : "Não determinada"}</dd><dt>Depósitos do réu</dt><dd>${defendantDeposits.length} registrado(s), total ${fmt(defendantDeposits.reduce((a,d)=>a+d.amount,0))}</dd></dl></div>`;
+    resultEl.innerHTML=`<div class="parameter-memory"><h4>Parâmetros do processo</h4><dl><dt>Processo</dt><dd>${esc($("processNumber").value||"Não informado")}</dd><dt>Parte autora</dt><dd>${esc($("claimantName").value||"Não informado")}</dd><dt>Réu(s)</dt><dd>${esc($("defendants").value||"Não informado")}</dd><dt>Nome do cálculo</dt><dd>${esc($("caseName").value||"Não informado")}</dd><dt>Data-base</dt><dd>${esc(formatDateBR($("baseDate").value))}</dd><dt>Verbas selecionadas</dt><dd>${$("includeMoral").checked?"Dano moral":""}${$("includeMoral").checked&&$("includeMaterial").checked?" + ":""}${$("includeMaterial").checked?"Dano material":""}</dd><dt>Honorários de sucumbência</dt><dd>${document.querySelector('input[name="hasFees"]:checked')?.value==="yes"?(settings.feesEnabled?`${settings.feesPercent}% — Doc. ${esc($("feesDocumentId").value)}`:"Pendente: informe ID da decisão e percentual válido") : "Não informados"}</dd><dt>Compensação de depósito do autor</dt><dd>${document.querySelector('input[name="compensateAuthorDeposit"]:checked')?.value==="yes"?(settings.compensateAuthorDeposits?`Sim — Doc. ${esc($("compensationDocumentId").value)}`:"Pendente: informe o ID da decisão") : "Não determinada"}</dd><dt>Depósitos do réu</dt><dd>${defendantDeposits.length} registrado(s), total ${fmt(defendantDeposits.reduce((a,d)=>a+d.amount,0))}</dd></dl></div>`;
     summaryEl.innerHTML=`<div class="total"><small>Rubricas cadastradas</small><strong>${res.rows.length}</strong></div><div class="total"><small>Condenação atualizada</small><strong>${fmt(res.gross)}</strong></div>${res.defendant?.rows?.length?`<div class="total"><small>Saldo após depósitos do réu</small><strong>${fmt(res.defendant.balance)}</strong></div><div class="total"><small>Excesso de depósitos</small><strong>${fmt(res.defendant.excess)}</strong></div>`:""}${settings.feesEnabled?`<div class="total"><small>Sucumbência (${settings.feesPercent}%)</small><strong>${fmt(feesAmount)}</strong></div>`:""}`;
    }else if(view==="depositos"){
-    resultEl.innerHTML=`<div class="deposit-memory"><h4>Memória de depósitos</h4><div class="summary-table-wrap"><table class="summary-table"><thead><tr><th>Data</th><th>Valor original</th><th>Correção</th><th>Valor atualizado</th><th>Juros de mora</th><th>Documento</th><th>Origem</th><th>Ação</th></tr></thead><tbody>${res.depositDetails.map((d,i)=>`<tr><td>${esc(d.date||"Sem data")}</td><td>${fmt(d.original)}</td><td>${fmt(d.correctionValue)}</td><td>${fmt(d.updated)}</td><td>R$ 0,00</td><td>${esc(d.documentId||"Não informado")}</td><td>${esc(d.method||"Não informada")}</td><td><button class="btn secondary compact" data-deldep="${i}">Excluir</button></td></tr>`).join("")||'<tr><td colspan="8">Nenhum depósito registrado.</td></tr>'}</tbody></table></div></div>`;
+    resultEl.innerHTML=`<div class="deposit-memory"><h4>Memória de depósitos</h4><div class="summary-table-wrap"><table class="summary-table"><thead><tr><th>Data</th><th>Valor original</th><th>Correção</th><th>Valor atualizado</th><th>Juros de mora</th><th>Documento</th><th>Origem</th><th>Ação</th></tr></thead><tbody>${res.depositDetails.map((d,i)=>`<tr><td>${esc(formatDateBR(d.date)||"Sem data")}</td><td>${fmt(d.original)}</td><td>${fmt(d.correctionValue)}</td><td>${fmt(d.updated)}</td><td>R$ 0,00</td><td>${esc(d.documentId||"Não informado")}</td><td>${esc(d.method||"Não informada")}</td><td><button class="btn secondary compact" data-deldep="${i}">Excluir</button></td></tr>`).join("")||'<tr><td colspan="8">Nenhum depósito registrado.</td></tr>'}</tbody></table></div></div>`;
     summaryEl.innerHTML=`<div class="total"><small>Depósitos originais</small><strong>${fmt(res.deposits)}</strong></div><div class="total"><small>Depósitos atualizados</small><strong>${fmt(res.depositsUpdated)}</strong></div><div class="total"><small>Juros de mora</small><strong>${fmt(0)}</strong></div><div class="total"><small>Compensação autorizada</small><strong>${fmt(res.compensatedDeposits)}</strong></div>`;
    }else{
     const title=view==="moral"?"Dano moral":view==="materiais"?"Danos materiais":"Totalização";
-    const defendantMemory=res.defendant?.rows?.length?`<div class="subpanel" style="margin-top:14px"><h3>Memória dos depósitos do réu</h3><p>Condenação inicial: <b>${fmt(res.defendant.initial)}</b></p><div class="summary-table-wrap"><table class="summary-table"><thead><tr><th>Depósito</th><th>Competência</th><th>Condenação antes do depósito</th><th>Valor depositado</th><th>Abatido</th><th>Saldo</th><th>Excesso</th></tr></thead><tbody>${res.defendant.rows.map(d=>`<tr><td>${esc(d.date)} — ${esc(d.party)}</td><td>${monthLabel(d.competence)}</td><td>${fmt(d.opening)}</td><td>${fmt(d.deposit)}</td><td>${fmt(d.applied)}</td><td>${fmt(d.closing)}</td><td>${fmt(d.excess)}</td></tr>`).join("")}</tbody></table></div><p>Saldo atualizado na data-base: <b>${fmt(res.defendant.balance)}</b> · Excesso acumulado: <b>${fmt(res.defendant.excess)}</b></p></div>`:"";
-    resultEl.innerHTML=`<div class="summary-title"><div><h3>Memória resumida — ${title}</h3><p>Uma linha por rubrica. Abra “Conferir meses” para consultar índices e acumulados de cada competência.</p></div><span class="table-hint">Valores em R$</span></div><div class="summary-table-wrap"><table class="summary-table compact-summary"><thead><tr><th>Rubrica</th><th>Principal</th><th>Fator correção</th><th>Correção (R$)</th><th>Valor atualizado</th><th>Juros mora (%)</th><th>Juros mora (R$)</th><th>SELIC / Taxa Legal (%)</th><th>SELIC / Taxa Legal (R$)</th><th>Total</th><th>Ações</th></tr></thead><tbody>${rows||'<tr><td colspan="11" class="empty-results">Nenhuma rubrica cadastrada nesta memória.</td></tr>'}</tbody></table></div>${chainMemory(rubrics.filter(x=>activeRubrics.includes(x)),esc,monthLabel)}${view==="total"?defendantMemory:""}<div class="audit-legend"><span><b>ⓘ</b> Conferência técnica por competência</span><span>Totais fornecidos pelo motor de apuração.</span></div>`;
+    const traceTypeLabel=type=>({IPCAE:"IPCA-E/IPCA-15",IPCA:"IPCA",INPC:"INPC",SELIC_PERCENT:"SELIC percentual",SELIC:"SELIC",SELIC_FACTOR:"SELIC (fator)",TAXA_LEGAL:"Taxa Legal",TAXA_LEGAL_PREVIDENCIARIA:"Taxa Legal previdenciária",NONE:"Sem correção"}[type]||type||"Índice não identificado");
+    const traceMemory=(trace,start,end,opening,closing,label)=>{
+      const items=trace||[];
+      if(!items.length)return `<div class="deposit-trace"><strong>${label}:</strong> não houve atualização monetária neste intervalo.</div>`;
+      const details=items.map(t=>`${monthLabel(t.month)} — ${esc(traceTypeLabel(t.type))}: fator mensal ${Number(t.factor).toLocaleString("pt-BR",{minimumFractionDigits:8,maximumFractionDigits:10})}; acumulado ${Number(t.accumulated).toLocaleString("pt-BR",{minimumFractionDigits:8,maximumFractionDigits:10})}`).join("<br>");
+      const factor=items[items.length-1].accumulated;
+      return `<div class="deposit-trace"><strong>${label} (${monthLabel(start)} a ${monthLabel(end)}):</strong> saldo de ${fmt(opening)} atualizado para ${fmt(closing)}. <strong>Fator acumulado:</strong> ${Number(factor).toLocaleString("pt-BR",{minimumFractionDigits:8,maximumFractionDigits:10})}.<div class="deposit-trace-months">${details}</div></div>`;
+    };
+    const defendantMemory=res.defendant?.rows?.length?`<div class="subpanel" style="margin-top:14px"><h3>Memória dos depósitos do réu</h3><p>Condenação inicial: <b>${fmt(res.defendant.initial)}</b></p><div class="summary-table-wrap"><table class="summary-table"><thead><tr><th>Depósito</th><th>Competência</th><th>Condenação antes do depósito</th><th>Valor depositado</th><th>Abatido</th><th>Saldo</th><th>Excesso</th></tr></thead><tbody>${res.defendant.rows.map((d,i)=>`<tr><td>${esc(formatDateBR(d.date))} — ${esc(d.party)}</td><td>${monthLabel(d.competence)}</td><td>${fmt(d.opening)}</td><td>${fmt(d.deposit)}</td><td>${fmt(d.applied)}</td><td>${fmt(d.closing)}</td><td>${fmt(d.excess)}</td></tr><tr class="deposit-trace-row"><td colspan="7">${i===0?`<div class="deposit-trace"><strong>Formação da condenação inicial:</strong> apurada pelas memórias de dano moral e/ou material até ${monthLabel(d.before)}. Consulte os encadeamentos e detalhamentos mensais das rubricas acima.</div>`:traceMemory(d.trace,res.defendant.rows[i-1].competence,d.before,d.closing+d.applied,d.opening,"Atualização do saldo após o depósito anterior")}</td></tr>`).join("")}</tbody></table></div>${traceMemory(res.defendant.finalTrace,res.defendant.rows[res.defendant.rows.length-1].competence,res.defendant.finalEnd,res.defendant.finalOpening,res.defendant.balance,"Atualização do saldo após o último depósito") }<p>Saldo atualizado na data-base: <b>${fmt(res.defendant.balance)}</b> · Excesso acumulado: <b>${fmt(res.defendant.excess)}</b></p></div>`:"";
+    resultEl.innerHTML=`<div class="summary-title"><div><h3>Memória resumida — ${title}</h3><p>Uma linha por rubrica. Abra “Conferir meses” para consultar índices e acumulados de cada competência.</p></div><span class="table-hint">Valores em R$</span></div><div class="summary-table-wrap"><table class="summary-table compact-summary"><thead><tr><th>Rubrica / Comp.</th><th>Principal</th><th>Fator correção</th><th>Correção (R$)</th><th>Valor atualizado</th><th>Juros mora (%)</th><th>Juros mora (R$)</th><th>SELIC / Taxa Legal (%)</th><th>SELIC / Taxa Legal (R$)</th><th>Total</th><th>Ações</th></tr></thead><tbody>${rows||'<tr><td colspan="11" class="empty-results">Nenhuma rubrica cadastrada nesta memória.</td></tr>'}</tbody></table></div>${chainMemory(rubrics.filter(x=>activeRubrics.includes(x)),esc,monthLabel)}${view==="total"?defendantMemory:""}<div class="audit-legend"><span><b>ⓘ</b> Conferência técnica por competência</span><span>Totais fornecidos pelo motor de apuração.</span></div>`;
     const sub=filtered.reduce((a,x)=>a+Number(x.r.total||0),0);
 
     const principal=filtered.reduce((a,x)=>a+Number(x.r.principal||0),0);
@@ -153,8 +171,20 @@ function collectCorrectionPeriods(){
  for(let i=0;i<periods.length;i++){const p=periods[i];if(p.end&&p.end<p.start&&!defendantDeposits.length)throw Error("O final da correção não pode ser anterior ao início.");if(i>0){const prev=periods[i-1];if(!prev.end)throw Error("Informe o final do período anterior antes de adicionar outro índice.");if(p.start<=prev.end)throw Error("Os períodos de correção não podem se sobrepor. O próximo deve começar no mês seguinte ao anterior.");}}
  return periods;
 }
+function nextMonthValue(value){
+ if(!/^\d{4}-\d{2}$/.test(String(value||"")))return "";
+ const [y,m]=value.split("-").map(Number);const d=new Date(y,m,1);
+ return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}`;
+}
+function syncMoralCorrectionStart(){
+ const principal=$("principalDate")?.value;
+ const first=correctionBox?.querySelector(".correction-start");
+ if(principal&&first)first.value=principal.slice(0,7);
+}
 const correctionBox=$("singleCorrectionPeriods");
-correctionBox?.addEventListener("click",e=>{const add=e.target.closest(".add-correction-period");if(add){const row=add.closest(".correction-period"),start=row.querySelector(".correction-start"),end=row.querySelector(".correction-end");if(!start.value){alert("Preencha o início do período atual.");return;}if(!end.value){alert("Preencha o final do período atual antes de adicionar outro índice.");return;}if(end.value<start.value){alert("O final não pode ser anterior ao início.");return;}const clone=row.cloneNode(true);clone.querySelector(".correction-start").value="";clone.querySelector(".correction-end").value="";clone.querySelector(".correction-type").value=row.querySelector(".correction-type").value;clone.querySelector(".add-correction-period").outerHTML='<button type="button" class="btn secondary remove-correction-period" title="Excluir período">×</button>';correctionBox.appendChild(clone);if(defendantDeposits.length)applyDefendantDepositDateLock();return;}const remove=e.target.closest(".remove-correction-period");if(remove&&correctionBox.querySelectorAll(".correction-period").length>1)remove.closest(".correction-period").remove();});
+syncMoralCorrectionStart();
+$("principalDate")?.addEventListener("change",syncMoralCorrectionStart);
+correctionBox?.addEventListener("click",e=>{const add=e.target.closest(".add-correction-period");if(add){const row=add.closest(".correction-period"),start=row.querySelector(".correction-start"),end=row.querySelector(".correction-end");if(!start.value){alert("Preencha o início do período atual.");return;}if(!end.value){alert("Preencha o final do período atual antes de adicionar outro índice.");return;}if(end.value<start.value){alert("O final não pode ser anterior ao início.");return;}const clone=row.cloneNode(true);clone.querySelector(".correction-start").value=nextMonthValue(end.value);clone.querySelector(".correction-end").value="";clone.querySelector(".correction-type").value=row.querySelector(".correction-type").value;clone.querySelector(".add-correction-period").outerHTML='<button type="button" class="btn secondary remove-correction-period" title="Excluir período">×</button>';correctionBox.appendChild(clone);if(defendantDeposits.length)applyDefendantDepositDateLock();return;}const remove=e.target.closest(".remove-correction-period");if(remove&&correctionBox.querySelectorAll(".correction-period").length>1)remove.closest(".correction-period").remove();});
 document.querySelectorAll(".interest-periods:not(.correction-periods)").forEach(box=>box.addEventListener("click",e=>{
  const add=e.target.closest(".add-interest-period");
  if(add){
@@ -164,7 +194,7 @@ document.querySelectorAll(".interest-periods:not(.correction-periods)").forEach(
   if(!end.value){alert("Preencha o final do período atual antes de adicionar outro.");return;}
   if(end.value<row.querySelector(".interest-start").value){alert("O final não pode ser anterior ao início.");return;}
   const clone=row.cloneNode(true);
-  clone.querySelector(".interest-start").value="";
+  clone.querySelector(".interest-start").value=nextMonthValue(end.value);
   clone.querySelector(".interest-end").value="";
   clone.querySelector(".interest-type").value=row.querySelector(".interest-type").value;
   clone.querySelector(".add-interest-period").outerHTML='<button type="button" class="btn secondary remove-interest-period" title="Excluir período">×</button>';
@@ -263,7 +293,7 @@ $("addBulk").onclick=()=>{try{
  const periods=collectInterestPeriods("bulkInterestPeriods");
  const earliestInstallment=parsed.map(v=>v.date.slice(0,7)).sort()[0];
  const correctionPeriods=collectMaterialCorrectionPeriods(earliestInstallment,correctionEnd,$("bulkCorrectionType").value,periods);
- const newRubrics=parsed.map((v,i)=>({id:(globalThis.crypto?.randomUUID?.()||`${Date.now()}-${i}-${Math.random().toString(16).slice(2)}`),label:`Dano material — ${v.date.slice(0,7)}`,kind,amount:v.amount,principalDate:v.date,correctionDate:v.date,correctionEndDate:correctionEnd,correctionPeriods,interestDate:periods[0].start+"-01",interestEndDate:periods[periods.length-1].end?periods[periods.length-1].end+"-01":"",interestPeriods:periods,correction:correctionPeriods[0].type,interest:periods[0].type,selicComposite:true}));
+ const newRubrics=parsed.map((v,i)=>({id:(globalThis.crypto?.randomUUID?.()||`${Date.now()}-${i}-${Math.random().toString(16).slice(2)}`),label:`Dano material`,kind,amount:v.amount,principalDate:v.date,correctionDate:v.date,correctionEndDate:correctionEnd,correctionPeriods,interestDate:periods[0].start+"-01",interestEndDate:periods[periods.length-1].end?periods[periods.length-1].end+"-01":"",interestPeriods:periods,correction:correctionPeriods[0].type,interest:periods[0].type,selicComposite:true}));
  rubrics.push(...newRubrics);
  run();
 }catch(e){alert(e.message)}};
@@ -343,11 +373,12 @@ if (bulkDepositsButton && bulkDepositsInput) {
 }
 function renderDefendantDeposits(){
  const el=$("defendantDeposits"); if(!el)return;
- el.innerHTML=defendantDeposits.map((d,i)=>`<div class="deposit-record"><span><b>${esc(d.date)}</b> — ${fmt(d.amount)} — ${esc(d.party||"Réu não informado")} — Doc. ${esc(d.documentId||"não informado")}${d.note?` — ${esc(d.note)}`:""}</span> <button type="button" class="btn secondary compact" data-del-def-dep="${i}">Excluir</button></div>`).join("")||'<p class="muted">Nenhum depósito do réu registrado.</p>';
+ el.innerHTML=defendantDeposits.map((d,i)=>`<div class="deposit-record"><span><b>${esc(formatDateBR(d.date))}</b> — ${fmt(d.amount)} — ${esc(d.party||"Réu não informado")} — Doc. ${esc(d.documentId||"não informado")}${d.note?` — ${esc(d.note)}`:""}</span> <button type="button" class="btn secondary compact" data-del-def-dep="${i}">Excluir</button></div>`).join("")||'<p class="muted">Nenhum depósito do réu registrado.</p>';
 }
 $("defendantDepositForms")?.addEventListener("click",e=>{const b=e.target.closest(".remove-def-deposit-row");if(b){const rows=$("defendantDepositForms").querySelectorAll(".defendant-deposit-form");if(rows.length>1)b.closest(".defendant-deposit-form").remove();else b.closest(".defendant-deposit-form").querySelectorAll("input").forEach(i=>i.value=i.classList.contains("defDepositAmount")?"0":"");}});
 $("addDefDepositRow")?.addEventListener("click",()=>{const row=$("defendantDepositForms").querySelector(".defendant-deposit-form").cloneNode(true);row.querySelectorAll("input").forEach(i=>i.value=i.classList.contains("defDepositAmount")?"0":"");row.insertAdjacentHTML("beforeend",'<button type="button" class="btn secondary remove-def-deposit-row">Remover</button>');$("defendantDepositForms").appendChild(row);});
-const manuallyUnlockedDateFields = new WeakSet();
+// Set é necessário porque o carregamento de cenário precisa limpar o estado transitório.
+const manuallyUnlockedDateFields = new Set();
 function ensureDateLockControl(field){
  const wrap=field.closest(".field"); if(!wrap)return;
  let control=wrap.querySelector(":scope > .date-lock-control");
@@ -433,7 +464,12 @@ function saveScenario(){const payload=scenarioPayload();const name=($("caseName"
 function loadScenarioObject(j){if(j.format!=="ContadJusScenario"||j.formatVersion!==scenarioVersion)throw Error("Formato de cenário incompatível. Esperado ContadJusScenario v1.");if(!j.fields||!Array.isArray(j.rubrics)||!Array.isArray(j.authorDeposits)||!Array.isArray(j.defendantDeposits))throw Error("Arquivo incompleto ou inválido.");
  Object.entries(j.fields).forEach(([key,obj])=>{if(key.startsWith("radio:")){const el=document.querySelector(`input[type=radio][name="${key.slice(6)}"][value="${CSS.escape(String(obj.value))}"]`);if(el)el.checked=true;return;}const el=$(key);if(!el)return;if(el.type==="checkbox")el.checked=!!obj.value;else if(el.type!=="file")el.value=obj.value??"";});
  rubrics=JSON.parse(JSON.stringify(j.rubrics));deposits=JSON.parse(JSON.stringify(j.authorDeposits));defendantDeposits=JSON.parse(JSON.stringify(j.defendantDeposits));
- renderDeposits();renderDefendantDeposits();syncParameterControls();syncDefendantDepositFields();syncDefendantPartyOptions();run();
+ // O estado de desbloqueio é transitório e não deve vazar do cenário anterior.
+ // Reaplica o marco do depósito mais antigo também após a restauração do JSON.
+ manuallyUnlockedDateFields.clear();
+ renderDeposits();renderDefendantDeposits();syncParameterControls();syncDefendantDepositFields();syncDefendantPartyOptions();
+ applyDefendantDepositDateLock();
+ run();
  $("scenarioStatus").textContent=`Cenário carregado: ${rubrics.length} rubrica(s), ${deposits.length} depósito(s) do autor e ${defendantDeposits.length} depósito(s) do réu. Memórias recalculadas.`;
 }
 $("saveScenario")?.addEventListener("click",saveScenario);
@@ -497,6 +533,25 @@ function syncParameterControls(){
  if(!moral&&document.querySelector('[data-tab].active')?.dataset.tab==="moral")document.querySelector('[data-tab="parametros"]').click();
  if(!material&&document.querySelector('[data-tab].active')?.dataset.tab==="materiais")document.querySelector('[data-tab="parametros"]').click();
 }
+function updateCaseDescription(){
+ const moral=$("includeMoral").checked,material=$("includeMaterial").checked;
+ const value=moral&&material?"Danos materiais e morais":moral?"Danos morais":material?"Danos materiais":"";
+ if(value) $("caseName").value=value;
+}
+function maskProcessNumber(value){
+ const d=String(value||"").replace(/\D/g,"").slice(0,20);
+ const parts=[d.slice(0,7),d.slice(7,9),d.slice(9,13),d.slice(13,14),d.slice(14,16),d.slice(16,20)];
+ let out=parts[0];
+ if(parts[1])out+="-"+parts[1];
+ if(parts[2])out+="."+parts[2];
+ if(parts[3])out+="."+parts[3];
+ if(parts[4])out+="."+parts[4];
+ if(parts[5])out+="."+parts[5];
+ return out;
+}
+$("processNumber").addEventListener("input",e=>{const start=e.target.selectionStart,old=e.target.value;e.target.value=maskProcessNumber(old);const pos=Math.min(e.target.value.length,start||e.target.value.length);e.target.setSelectionRange(pos,pos);});
+$("includeMoral").addEventListener("change",updateCaseDescription);
+$("includeMaterial").addEventListener("change",updateCaseDescription);
 document.querySelectorAll('input[name="hasFees"],input[name="hasAuthorDeposit"],input[name="compensateAuthorDeposit"],#includeMoral,#includeMaterial').forEach(el=>el.addEventListener("change",()=>{syncParameterControls();run();}));
 ["feesPercent","feesDocumentId","compensationDocumentId"].forEach(id=>$(id).addEventListener("input",run));
 syncParameterControls();

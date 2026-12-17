@@ -297,3 +297,22 @@ input.date-manually-unlocked{border-color:#d39a25!important;background:#fffaf0!i
   .correction-period .field:has(> input.correction-end) > input{grid-column:1;min-width:0;}
   .correction-period .field:has(> input.correction-end) > .date-lock-control{grid-column:2;grid-row:2;margin:0;width:30px;height:30px;align-self:center;}
 }
+/* v78.1 — recolhível dos critérios gerais */
+.criteria-details{margin-top:12px;margin-bottom:26px;padding:0 12px;background:#fff;border:1px solid #dce4d8;border-radius:9px}
+.criteria-details>.parameter-block{border:0;padding:10px 0 4px;margin:0;background:transparent;box-shadow:none}
+.criteria-details[open]{padding-bottom:8px}
+
+
+/* v78.7 — campo termo final da correção material com espaço reservado ao cadeado */
+@media(min-width:701px){
+  .material-final-correction-row > .field:last-child{display:grid;grid-template-columns:minmax(0,1fr) 37px;align-items:end;min-width:0;}
+  .material-final-correction-row > .field:last-child > label{grid-column:1 / -1;}
+  .material-final-correction-row > .field:last-child > input#bulkCorrectionEndDate{grid-column:1;grid-row:2;min-width:0;width:100%;box-sizing:border-box;}
+  .material-final-correction-row > .field:last-child > .date-lock-control{grid-column:2;grid-row:2;align-self:center;margin:0;width:30px;height:30px;}
+}
+
+/* Memória transparente dos fatores aplicados ao saldo entre depósitos do réu */
+.deposit-trace-row td{background:#fbfcfa;padding:9px 12px 12px!important;border-top:0!important}
+.deposit-trace{font-size:.82rem;line-height:1.55;color:#40534b;padding:4px 2px}
+.deposit-trace strong{color:#174d38}
+.deposit-trace-months{margin-top:5px;padding:7px 10px;border-left:3px solid #a8c9b5;background:#f5f8f5;font-variant-numeric:tabular-nums}

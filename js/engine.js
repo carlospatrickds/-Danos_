@@ -56,15 +56,24 @@ function calc(r,base,series,settings){
   const selectedPeriod=interestPeriods?interestPeriods.find(p=>m>=p.start&&m<=(p.end||month(intEnd))):null;
   const monthInterest=selectedPeriod?selectedPeriod.type:preInterest;
   const intActive=interestPeriods?!!selectedPeriod&&m>=parcelStart:(m>=month(r.interestDate)&&m<=month(intEnd)&&m>=parcelStart);
+  // A competência final é o mês da atualização/pagamento em dia:
+  // não recebe fator de correção nem juros de mora. Mantemos lançamentos
+  // neutros na trilha para que a memória mostre 1,00000000 e 0,0000%.
+  const correctionDue=corrActive&&m<corrEnd;
+  const correctionTerminal=corrActive&&m===corrEnd;
+  const interestDue=intActive&&m<intEnd;
+  const interestTerminal=intActive&&m===intEnd;
+  if(correctionTerminal)trace.push({month:m,rule:"Correção — competência final sem atualização",value:1});
+  if(interestTerminal)trace.push({month:m,rule:"Juros — competência final sem mora",value:0});
   if(!post){
    // SELIC é regime composto: nos meses em que ela incide como juros/índice,
    // não aplicar simultaneamente outro índice de correção monetária.
-   const selicExclusiveMonth = intActive && ["SELIC_PERCENT","SELIC","SELIC_FACTOR"].includes(monthInterest);
-   if(corrActive&&monthCorrection!=="NONE"&&!selicExclusiveMonth){
+   const selicExclusiveMonth = interestDue && ["SELIC_PERCENT","SELIC","SELIC_FACTOR"].includes(monthInterest);
+   if(correctionDue&&monthCorrection!=="NONE"&&!selicExclusiveMonth){
     const f=factorFor(series,monthCorrection,m);corrected*=f;corrFactor*=f;
     trace.push({month:m,rule:"Correção — "+monthCorrection,value:f});
    }
-   if(intActive&&monthInterest!=="NONE"){
+   if(interestDue&&monthInterest!=="NONE"){
     let pct;
     if(monthInterest==="FIX05")pct=0.5;
     else if(monthInterest==="FIX1")pct=1;
@@ -81,11 +90,11 @@ function calc(r,base,series,settings){
    // No período posterior ao marco, aplica-se exclusivamente o regime escolhido.
    // SELIC termina no mês anterior ao marco da Taxa Legal; os dois regimes nunca se sobrepõem.
    if(postMode==="TAXA_LEGAL" || postMode==="TAXA_LEGAL_PREVIDENCIARIA"){
-    if(corrActive && monthCorrection!=="NONE"){
+    if(correctionDue && monthCorrection!=="NONE"){
      const f=factorFor(series,monthCorrection,m);corrected*=f;corrFactor*=f;
      trace.push({month:m,rule:"Correção — "+monthCorrection,value:f});
     }
-    const postInterestActive = m>=cutoff && m<=baseLimit && (postMode==="TAXA_LEGAL" || postMode==="TAXA_LEGAL_PREVIDENCIARIA");
+    const postInterestActive = interestDue && m>=cutoff && m<=baseLimit && (postMode==="TAXA_LEGAL" || postMode==="TAXA_LEGAL_PREVIDENCIARIA");
     if(postInterestActive){
      const v=factorFor(series,postMode,m);
      postInterestFactor*=1+v/100;
@@ -93,7 +102,7 @@ function calc(r,base,series,settings){
      trace.push(postInterestByMonth[postInterestByMonth.length-1]);
     }
    } else if(postMode==="SELIC" || postMode==="SELIC_FACTOR" || postMode==="SELIC_PERCENT"){
-    if((corrActive||intActive) && postMode!=="NONE"){
+    if((correctionDue||interestDue) && postMode!=="NONE"){
      const key=postMode==="SELIC_PERCENT"?"SELIC_PERCENT":"SELIC_FACTOR";
      const v=factorFor(series,key,m);
      hasSingleRegime=true;
@@ -186,8 +195,8 @@ function updateDefendantDeposits(defendantDeposits,base,series,rubrics,settings,
   }
   cursor=comp;
  });
- const end=previousMonth(month(base));const finalUpdate=update(balance,cursor,end);balance=finalUpdate.value;
- return {rows,balance:money(balance),excess:money(excess),initial:money(initialGross+fees),finalFactor:finalUpdate.factor,finalTrace:finalUpdate.trace};
+ const end=previousMonth(month(base));const finalOpening=balance;const finalUpdate=update(balance,cursor,end);balance=finalUpdate.value;
+ return {rows,balance:money(balance),excess:money(excess),initial:money(initialGross+fees),finalOpening:money(finalOpening),finalEnd:end,finalFactor:finalUpdate.factor,finalTrace:finalUpdate.trace};
 }
 function calculate(rubrics,base,series,deposits,settings={}){const rows=rubrics.map(r=>calc(r,base,series,settings));const gross=money(rows.reduce((a,r)=>a+r.total,0));const depositDetails=updateAuthorDeposits(deposits,base,series,rubrics);const depOriginal=money(depositDetails.reduce((a,d)=>a+d.original,0));const depUpdated=money(depositDetails.reduce((a,d)=>a+d.updated,0));const compensate=!!settings.compensateAuthorDeposits;const defendant=updateDefendantDeposits(settings.defendantDeposits,base,series,rubrics,settings,settings.feesPercent);const feesAmount=money(settings.feesEnabled?gross*(Number(settings.feesPercent)||0)/100:0);const netBeforeDefendant=money(gross+feesAmount-(compensate?depUpdated:0));return {baseDate:base,rows,gross,feesAmount,deposits:depOriginal,depositsUpdated:depUpdated,depositDetails,compensatedDeposits:compensate?depUpdated:0,net:money(netBeforeDefendant-(defendant.rows.length?defendant.balance:0)),defendant,settings};}
 g.LiquidacaoEngine={calculate,months,money};
