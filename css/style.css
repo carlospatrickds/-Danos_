@@ -175,7 +175,7 @@ section[data-tab-content="moral"]:not([hidden]):not(.hidden), section[data-tab-c
 #bulkCorrectionPeriods .material-prior-period .correction-start[readonly]{background:#eef3f6;}
 
 /* v73 — identidade visual verde, amarelo e marfim; interface compacta */
-:root{--cj-green:#009B4D;--cj-green-dark:#075b36;--cj-yellow:#FFCC00;--cj-ivory:#FAF5E9;--cj-line:#ddd7c9;--cj-text:#24352b}
+:root{--cj-green:#447D72;--cj-green-dark:#284C64;--cj-yellow:#D9D9D9;--cj-ivory:#FFFFFF;--cj-line:#D9D9D9;--cj-text:#353535}
 html,body{background:var(--cj-ivory);color:var(--cj-text)}
 .top{background:var(--cj-green-dark);padding:16px 26px;box-shadow:0 2px 10px rgba(10,55,34,.12)}
 .top h1,.top h1 span{color:#fff}.top p{color:#e0f1e6}
@@ -270,13 +270,13 @@ html,body{background:var(--cj-ivory);color:var(--cj-text)}
 @media(max-width:700px){.workspace-sticky{padding:7px 0 5px}.workspace-sticky .page-intro h2{font-size:22px}.workspace-sticky .intro-mark{display:none}.workspace-sticky .notice{font-size:10px}.workspace-sticky .tabbar{grid-template-columns:repeat(5,minmax(0,1fr));overflow-x:auto}.workspace-sticky .tab-button{justify-content:center;white-space:normal;min-width:0;min-height:34px;padding:4px 3px;font-size:10px;gap:3px}.workspace-sticky .tab-number{width:17px;height:17px;flex-basis:17px}.workspace-sticky .tab-button:last-child{grid-column:auto}.identity-fields,.legal-details-content,.composition-description-block,.additional-settings-block{grid-template-columns:1fr}.identity-fields .defendants-field{grid-column:auto}.legal-details summary span{display:none}.defendant-deposit-form{grid-template-columns:1fr}.parameters-panel{padding:12px}}
 
 /* v77.5 — identificação numérica das etapas: verde vibrante com numeral amarelo */
-.tab-number,.step-chip{background:#009B4D!important;color:#FFCC00!important;border:1px solid #008843!important;box-shadow:0 2px 5px rgba(0,120,58,.16)}
-.tab-button[aria-selected=true] .tab-number,.tab-button.active .tab-number{background:#009B4D!important;color:#FFCC00!important;border-color:#007f3c!important}
+.tab-number,.step-chip{background:#447D72!important;color:#D9D9D9!important;border:1px solid #35665d!important;box-shadow:0 2px 5px rgba(68,125,114,.16)}
+.tab-button[aria-selected=true] .tab-number,.tab-button.active .tab-number{background:#447D72!important;color:#D9D9D9!important;border-color:#35665d!important}
 
 /* v77.6 — desbloqueio excepcional dos termos finais vinculados a depósito */
 .date-lock-control{display:inline-grid;place-items:center;width:30px;height:30px;margin:6px 0 0 7px;padding:0;border:1px solid #c9d9ce;border-radius:8px;background:#f2f8f3;color:#176b3a;cursor:pointer;vertical-align:middle;font-size:14px;line-height:1;}
-.date-lock-control:hover{background:#e5f3e8;border-color:#009B4D;}
-.date-lock-control:focus-visible{outline:2px solid #009B4D;outline-offset:2px;}
+.date-lock-control:hover{background:#EAF0ED;border-color:#447D72;}
+.date-lock-control:focus-visible{outline:2px solid #447D72;outline-offset:2px;}
 input.date-manually-unlocked{border-color:#d39a25!important;background:#fffaf0!important;box-shadow:0 0 0 2px rgba(255,204,0,.16);}
 
 
