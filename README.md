@@ -1,9 +1,5 @@
-# ContadJus v79.2
+# ContadJus v79.7
 
-Versão com correção dos marcos temporais de atualização do saldo remanescente entre depósitos do réu. A atualização usa os fatores mensais do critério de correção configurado, acumulados por competência, e aplica o fator acumulado uma única vez. A competência do depósito seguinte permanece neutra.
+Abra `index.html` diretamente ou utilize `iniciar.bat` para iniciar o ambiente local.
 
-Consulte `CHANGELOG_v79_2.md` para o detalhamento e execute `iniciar.bat` para abrir o sistema localmente.
-
-
-## v79.5
-Ajuste exclusivo do relatório institucional: remoção dos textos auxiliares da interface interativa.
+Nesta versão, a aba **06 — Informações** antecede **07 — Relatórios**. A inclusão do texto complementar no PDF é opcional e, quando habilitada, começa em página independente com cabeçalho institucional próprio.

@@ -23,7 +23,7 @@
   <div class="top-inner">
     <div class="brand-mark" aria-hidden="true">CJ</div>
     <div class="brand-copy"><div class="eyebrow">CONTADORIA JUDICIAL · FERRAMENTA DE TRABALHO</div><h1>Contad<span>Jus</span> <i>/</i> Liquidação Cível</h1><p>Atualização de condenações, rubricas e abatimentos em um único fluxo de trabalho.</p></div>
-    <div class="top-meta"><span class="status-dot"></span><span>Ambiente local</span><span class="version-pill">v78.8 · relatórios institucionais</span></div>
+    <div class="top-meta"><span class="status-dot"></span><span>Ambiente local</span><span class="version-pill">v79.9 · ajuste de paginação das informações</span></div>
   </div>
 </header>
 <main class="wrap">
@@ -36,7 +36,8 @@
 <button class="tab-button" role="tab" aria-selected="false" data-tab="materiais"><span class="tab-number">03</span><span>Danos materiais</span></button>
 <button class="tab-button" role="tab" aria-selected="false" data-tab="depositos"><span class="tab-number">04</span><span>Depósitos</span></button>
 <button class="tab-button" role="tab" aria-selected="false" data-tab="total"><span class="tab-number">05</span><span>Totalização</span></button>
-<button class="tab-button" role="tab" aria-selected="false" data-tab="relatorios"><span class="tab-number">06</span><span>Relatórios</span></button>
+<button class="tab-button" role="tab" aria-selected="false" data-tab="informacoes"><span class="tab-number">06</span><span>Informações</span></button>
+<button class="tab-button" role="tab" aria-selected="false" data-tab="relatorios"><span class="tab-number">07</span><span>Relatórios</span></button>
 </nav>
 </div><!-- /.workspace-sticky -->
 
@@ -182,14 +183,37 @@
   <label><input type="checkbox" id="reportMoral" checked> Memória resumida — dano moral</label>
   <label><input type="checkbox" id="reportMaterial" checked> Memória resumida — danos materiais</label>
   <label><input type="checkbox" id="reportTotal" checked> Memória do totalizador</label>
+  <label class="report-include-info-option"><input type="checkbox" id="reportIncludeInfo"> Incluir informações complementares (em página independente)</label>
  </div>
  <div class="inline-note"><b>Observação</b><span>Somente serão incluídas as memórias que possuírem dados calculados. O relatório utilizará os resultados atuais do motor, sem refazer ou modificar os critérios da liquidação.</span></div>
  <div class="actions"><button type="button" class="btn" id="generateInstitutionalPdf">Gerar PDF</button></div>
  <p class="muted" id="reportStatus">O PDF será aberto na janela de impressão do navegador. Selecione “Salvar como PDF”.</p>
 </section>
+<section class="panel report-info-panel" data-tab-content="informacoes">
+ <div class="section-heading"><div><div class="eyebrow dark">TEXTO COMPLEMENTAR</div><h2>Informações acerca dos cálculos</h2><p>Redija e salve observações técnicas. A inclusão no PDF será opcional na aba Relatórios.</p></div><span class="section-icon">¶</span></div>
+ <div class="report-info-reference"><strong>Referências das seções do relatório</strong><span>Memória resumida — Danos materiais</span><span>Memória resumida — Dano moral</span><span>Memória dos depósitos do réu</span><span>Memória do totalizador</span></div>
+ <div class="field"><label for="reportEditor">Texto das informações acerca dos cálculos</label>
+  <div class="editor-shell">
+   <div class="editor-toolbar" role="toolbar" aria-label="Formatação do texto">
+    <button type="button" data-editor-cmd="bold" title="Negrito"><b>B</b></button><button type="button" data-editor-cmd="italic" title="Itálico"><i>I</i></button><button type="button" data-editor-cmd="underline" title="Sublinhado"><u>U</u></button>
+    <span class="toolbar-separator"></span><select id="reportBlockFormat" aria-label="Estilo do parágrafo"><option value="P">Texto normal</option><option value="H1">Título principal</option><option value="H2">Subtítulo</option><option value="H3">Título de seção</option><option value="BLOCKQUOTE">Citação</option></select>
+    <select id="reportFontSize" aria-label="Tamanho da fonte"><option value="2">10 pt</option><option value="3" selected>12 pt</option><option value="4">14 pt</option><option value="5">18 pt</option></select>
+    <span class="toolbar-separator"></span><button type="button" data-editor-cmd="justifyLeft" title="Alinhar à esquerda">☰</button><button type="button" data-editor-cmd="justifyCenter" title="Centralizar">≡</button><button type="button" data-editor-cmd="justifyFull" title="Justificar">▤</button>
+    <span class="toolbar-separator"></span><button type="button" data-editor-cmd="insertUnorderedList" title="Lista com marcadores">• Lista</button><button type="button" data-editor-cmd="insertOrderedList" title="Lista numerada">1. Lista</button><button type="button" id="reportInsertTable" title="Inserir tabela simples">Tabela</button><button type="button" id="reportInsertRule" title="Inserir linha divisória">―</button><button type="button" id="reportClearFormat" title="Limpar formatação">Limpar</button>
+    <span class="toolbar-separator"></span><button type="button" data-editor-cmd="undo" title="Desfazer">↶</button><button type="button" data-editor-cmd="redo" title="Refazer">↷</button>
+   </div>
+   <div id="reportEditor" class="report-editor" contenteditable="true" role="textbox" aria-multiline="true" data-placeholder="Registre aqui as informações técnicas, critérios observados, ressalvas e explicações necessárias..."></div>
+  </div>
+ </div>
+ <div class="actions report-info-actions"><button type="button" class="btn" id="previewReportInfo">Visualizar no relatório</button><button type="button" class="btn secondary" id="clearReportInfo">Limpar texto</button></div>
+ <p class="muted">O texto será salvo no arquivo de cenário JSON. Na aba Relatórios, você poderá optar por incluí-lo em uma página independente.</p>
+</section>
 </div>
 
 </main>
+<div id="reportPreviewModal" class="modal-backdrop" hidden aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="reportPreviewTitle">
+ <div class="modal-card report-preview-card"><div class="modal-eyebrow">PRÉ-VISUALIZAÇÃO · RELATÓRIO INSTITUCIONAL</div><h2 id="reportPreviewTitle">Informações acerca dos cálculos</h2><div id="reportPreviewPage" class="report-preview-page"></div><div class="modal-actions"><button type="button" class="btn secondary" id="closeReportPreview">Fechar visualização</button></div></div>
+</div>
 <div id="selicOverlapModal" class="modal-backdrop" hidden aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="selicModalTitle">
  <div class="modal-card">
   <div class="modal-eyebrow">ATENÇÃO · CRITÉRIO DE ATUALIZAÇÃO</div>
@@ -220,8 +244,11 @@
 <style>
 .report-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0;padding:16px;border:1px solid #d7dce0;border-radius:10px;background:#fff}
 .report-options label{display:flex;align-items:center;gap:9px;font-weight:650;color:#263746}
-.report-options input{width:17px;height:17px}
+.report-options input{width:17px;height:17px}.report-include-info-option{grid-column:1/-1;border-top:1px solid #d7dce0;padding-top:10px;margin-top:3px}
 @media(max-width:760px){.report-options{grid-template-columns:1fr}}
+
+.report-info-reference{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px;padding:13px;border:1px solid #d8dfdc;border-radius:9px;background:#f8faf8}.report-info-reference strong{width:100%;color:#244b3d}.report-info-reference span{font-size:12px;padding:5px 8px;border:1px solid #d9dfdc;border-radius:5px;background:#fff;color:#40534b}.editor-shell{border:1px solid #cfd8d3;border-radius:9px;overflow:hidden;background:#fff}.editor-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:5px;padding:8px;border-bottom:1px solid #d9dfdc;background:#f4f7f5}.editor-toolbar button,.editor-toolbar select{min-height:32px;border:1px solid #cbd5d0;border-radius:5px;background:#fff;color:#29483b;padding:5px 9px;font:600 12px Arial;cursor:pointer}.editor-toolbar button:hover{background:#eaf2ed}.editor-toolbar select{max-width:145px}.toolbar-separator{height:23px;border-left:1px solid #cbd5d0;margin:0 3px}.report-editor{min-height:300px;padding:18px 20px;outline:none;color:#202820;font:12pt Arial, sans-serif;line-height:1.55}.report-editor:empty:before{content:attr(data-placeholder);color:#98a39d}.report-editor h1{font-size:18pt}.report-editor h2{font-size:15pt}.report-editor h3{font-size:12pt}.report-editor blockquote{margin:10px 0;padding:8px 14px;border-left:3px solid #9aa9a0;background:#f7f8f7;color:#45534b}.report-editor ul,.report-editor ol{padding-left:28px}.report-info-actions{margin-top:14px}.report-preview-card{width:min(980px,100%);max-height:calc(100vh - 30px);}.report-preview-page{max-height:65vh;overflow:auto;border:1px solid #bfc7c2;background:#fff;padding:22px;color:#111;font:11pt Arial;line-height:1.45}.report-preview-page .identification{margin-bottom:18px}.report-preview-page .preview-info-title{font-size:13pt;border-bottom:1px solid #333;padding-bottom:6px;margin:0 0 12px}.report-preview-content h1{font-size:18pt}.report-preview-content h2{font-size:15pt}.report-preview-content h3{font-size:12pt}.report-preview-content blockquote{border-left:3px solid #888;padding-left:12px;margin-left:0}.report-preview-content table{border-collapse:collapse;width:100%}.report-preview-content td,.report-preview-content th{border:1px solid #999;padding:5px}
+
 @media print{.report-print-root{display:block!important}}
 </style>
 <script>
@@ -229,6 +256,8 @@
  'use strict';
  const byId=id=>document.getElementById(id);
  const htmlEsc=value=>String(value??'').replace(/[&<>\"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[ch]));
+ const sanitizeRichHtml=html=>{const t=document.createElement('template');t.innerHTML=String(html||'');const allowed=new Set(['P','BR','B','STRONG','I','EM','U','H1','H2','H3','UL','OL','LI','BLOCKQUOTE','HR','TABLE','THEAD','TBODY','TR','TH','TD','DIV','FONT']);const walk=node=>{[...node.childNodes].forEach(child=>{if(child.nodeType===1){if(!allowed.has(child.tagName)){child.replaceWith(document.createTextNode(child.textContent||''));return;}[...child.attributes].forEach(a=>{if(child.tagName==='FONT'&&a.name==='size'&&/^[1-7]$/.test(a.value))return;if(a.name==='style'&&/^text-align:\s*(left|center|right|justify);?$/i.test(a.value))return;child.removeAttribute(a.name);});walk(child);}else if(child.nodeType!==3)child.remove();});};walk(t.content);return t.innerHTML;};
+ const reportInfoHtml=()=>sanitizeRichHtml(byId('reportEditor')?.innerHTML||'');
  const cleanClone=id=>{
   const node=byId(id); if(!node) return '';
   const clone=node.cloneNode(true);
@@ -248,6 +277,21 @@
   if(!summary&&!body) return '';
   return `<section class="report-section"><h2>${title}</h2>${summary?`<div class="report-totals">${summary}</div>`:''}${body}</section>`;
  }
+
+ const editor=byId('reportEditor');
+ editor?.addEventListener('paste',e=>{e.preventDefault();const text=(e.clipboardData||window.clipboardData).getData('text/plain');document.execCommand('insertText',false,text);});
+ document.querySelectorAll('[data-editor-cmd]').forEach(btn=>btn.addEventListener('mousedown',e=>e.preventDefault()));
+ document.querySelectorAll('[data-editor-cmd]').forEach(btn=>btn.addEventListener('click',()=>{editor?.focus();document.execCommand(btn.dataset.editorCmd,false,null);}));
+ byId('reportBlockFormat')?.addEventListener('change',e=>{editor?.focus();document.execCommand('formatBlock',false,e.target.value);});
+ byId('reportFontSize')?.addEventListener('change',e=>{editor?.focus();document.execCommand('fontSize',false,e.target.value);});
+ byId('reportInsertTable')?.addEventListener('click',()=>{editor?.focus();document.execCommand('insertHTML',false,'<table><tbody><tr><th>Descrição</th><th>Informação</th></tr><tr><td> </td><td> </td></tr></tbody></table><p></p>');});
+ byId('reportInsertRule')?.addEventListener('click',()=>{editor?.focus();document.execCommand('insertHorizontalRule',false,null);});
+ byId('reportClearFormat')?.addEventListener('click',()=>{editor?.focus();document.execCommand('removeFormat',false,null);document.execCommand('formatBlock',false,'P');});
+ byId('clearReportInfo')?.addEventListener('click',()=>{if(editor&&!editor.innerHTML.trim()||confirm('Limpar todo o texto complementar?'))editor.innerHTML='';});
+ const makePreview=()=>{const process=htmlEsc(byId('processNumber')?.value||'Não informado'),claimant=htmlEsc(byId('claimantName')?.value||'Não informado'),defendants=htmlEsc(byId('defendants')?.value||'Não informado').replace(/\n/g,'; '),base=byId('baseDate')?.value||'',baseBR=base?base.split('-').reverse().join('/'):'Não informada',description=htmlEsc(byId('caseName')?.value||'Liquidação cível');return `<div class="doc-header"><div class="institution">Contadoria Judicial · ContadJus</div><div class="doc-title">Demonstrativo de liquidação cível</div><div class="doc-subtitle">Memórias resumidas e totalização · Documento para conferência técnica</div></div><section class="identification"><div><b>Processo:</b> ${process}</div><div><b>Data-base:</b> ${baseBR}</div><div><b>Parte autora:</b> ${claimant}</div><div><b>Réu(s):</b> ${defendants}</div><div><b>Descrição do processo:</b> ${description}</div></section><h2 class="preview-info-title">Informações acerca dos cálculos</h2><div class="report-preview-content">${reportInfoHtml()||'<p><em>Nenhum texto informado.</em></p>'}</div>`;};
+ byId('previewReportInfo')?.addEventListener('click',()=>{byId('reportPreviewPage').innerHTML=makePreview();byId('reportPreviewModal').hidden=false;byId('reportPreviewModal').setAttribute('aria-hidden','false');});
+ const closePreview=()=>{byId('reportPreviewModal').hidden=true;byId('reportPreviewModal').setAttribute('aria-hidden','true');};
+ byId('closeReportPreview')?.addEventListener('click',closePreview);byId('reportPreviewModal')?.addEventListener('click',e=>{if(e.target===byId('reportPreviewModal'))closePreview();});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&byId('reportPreviewModal')&&!byId('reportPreviewModal').hidden)closePreview();});
  byId('generateInstitutionalPdf')?.addEventListener('click',()=>{
   if(!window.lastResult || window.lastCalculationError){alert('Calcule a liquidação antes de gerar o relatório.');return;}
   const selected=[];
@@ -268,12 +312,14 @@
   @page{size:A4 landscape;margin:16mm 13mm 16mm 13mm}*{box-sizing:border-box}body{font:10pt Arial,Helvetica,sans-serif;color:#111;background:#fff;margin:0;line-height:1.35}
   .doc-header{text-align:center;border-bottom:1.5px solid #222;padding-bottom:12px;margin-bottom:15px}.institution{font-size:10pt;font-weight:700;letter-spacing:.8px;text-transform:uppercase}.doc-title{font-size:16pt;font-weight:700;margin:8px 0 3px}.doc-subtitle{font-size:9pt;color:#333}
   .identification{display:grid;grid-template-columns:1fr 1fr;gap:5px 20px;border:1px solid #777;padding:10px;margin-bottom:18px}.identification div{min-width:0}.identification b{display:inline-block;min-width:105px}
-  .report-section{margin:0 0 20px;break-inside:auto}.report-section h2{font-size:12pt;border-bottom:1px solid #333;padding:0 0 6px;margin:0 0 9px;break-after:avoid}.report-totals{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 12px}.report-totals .total{border:1px solid #999;padding:6px 9px;min-width:125px;flex:1}.report-totals small{display:block;font-size:8pt}.report-totals strong{font-size:9pt}
+  .report-info-print{break-before:page;page-break-before:always;break-inside:auto;min-height:0;height:auto;margin:0;padding:0}.report-info-content{font-size:10pt;line-height:1.5;text-align:justify!important}.report-info-content p,.report-info-content div,.report-info-content li,.report-info-content blockquote{ text-align:justify!important; text-justify:inter-word}.report-info-content h1{font-size:16pt;text-align:left!important}.report-info-content h2{font-size:13pt;text-align:left!important}.report-info-content h3{font-size:11pt;text-align:left!important}.report-info-content table{border-collapse:collapse;width:100%}.report-info-content td,.report-info-content th{border:1px solid #888;padding:5px}.report-section{margin:0 0 20px;break-inside:auto}.report-section h2{font-size:12pt;border-bottom:1px solid #333;padding:0 0 6px;margin:0 0 9px;break-after:avoid}.report-totals{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 12px}.report-totals .total{border:1px solid #999;padding:6px 9px;min-width:125px;flex:1}.report-totals small{display:block;font-size:8pt}.report-totals strong{font-size:9pt}
   h3{font-size:10pt;color:#111;margin:8px 0}.summary-title{margin:5px 0 8px}.summary-title p,.table-hint,.audit-legend{color:#333!important}.summary-table-wrap,.monthly-audit-wrap{overflow:visible!important;border:1px solid #777!important;border-radius:0!important}.summary-table,.monthly-audit{width:100%!important;min-width:0!important;border-collapse:collapse!important;font-size:7.5pt!important}.summary-table th,.monthly-audit th{position:static!important;background:#eee!important;color:#111!important;border:1px solid #888!important;padding:5px 4px!important}.summary-table td,.monthly-audit td{border:1px solid #aaa!important;color:#111!important;padding:4px!important;white-space:normal!important}.summary-table .rubric-band td{background:#eee!important;color:#111!important}.summary-table tbody tr:nth-child(even){background:#fff!important}.chain-memory-text{margin:9px 0;font-size:8.5pt}.chain-memory-line{margin:3px 0}.subpanel{border:1px solid #888!important;background:#fff!important;padding:8px!important}.audit-legend{font-size:8pt}.parameter-memory dl{display:grid;grid-template-columns:150px 1fr;gap:4px}.parameter-memory dt{font-weight:bold}.parameter-memory dd{margin:0}.report-footer{border-top:1px solid #777;margin-top:18px;padding-top:7px;font-size:8pt;text-align:center;color:#333}
   .btn,.actions,.trace-icon,.compact,.audit-detail-row[hidden],.rubric-months-row[hidden]{display:none!important}table{page-break-inside:auto}tr{break-inside:avoid}thead{display:table-header-group}.empty-results{display:none!important}
   </style></head><body><header class="doc-header"><div class="institution">Contadoria Judicial · ContadJus</div><div class="doc-title">Demonstrativo de liquidação cível</div><div class="doc-subtitle">Memórias resumidas e totalização · Documento para conferência técnica</div></header>
   <section class="identification"><div><b>Processo:</b> ${process}</div><div><b>Data-base:</b> ${baseBR}</div><div><b>Parte autora:</b> ${claimant}</div><div><b>Réu(s):</b> ${defendants.replace(/\n/g,'; ')}</div><div><b>Descrição do processo:</b> ${description}</div></section>
-  ${selected.join('')}<footer class="report-footer">ContadJus · Demonstrativo gerado a partir dos dados e critérios registrados no sistema.</footer><script>window.addEventListener('load',()=>setTimeout(()=>window.print(),350));<\/script></body></html>`;
+  ${selected.join('')}
+  ${byId('reportIncludeInfo')?.checked && reportInfoHtml().trim()?`<section class="report-info-print"><header class="doc-header"><div class="institution">Contadoria Judicial · ContadJus</div><div class="doc-title">Demonstrativo de liquidação cível</div><div class="doc-subtitle">Informações complementares</div></header><section class="identification"><div><b>Processo:</b> ${process}</div><div><b>Data-base:</b> ${baseBR}</div><div><b>Parte autora:</b> ${claimant}</div><div><b>Réu(s):</b> ${defendants.replace(/\n/g,'; ')}</div><div><b>Descrição do processo:</b> ${description}</div></section><h2>INFORMAÇÕES ACERCA DOS CÁLCULOS</h2><div class="report-info-content">${reportInfoHtml()}</div></section>`:''}
+  <footer class="report-footer">ContadJus · Demonstrativo gerado a partir dos dados e critérios registrados no sistema.</footer><script>window.addEventListener('load',()=>setTimeout(()=>window.print(),350));<\/script></body></html>`;
   w.document.open();w.document.write(html);w.document.close();
   byId('reportStatus').textContent='Relatório preparado. Na janela aberta, escolha “Salvar como PDF”.';
  });
