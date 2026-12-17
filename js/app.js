@@ -136,7 +136,7 @@ function collectInterestPeriods(containerId){
  periods.sort((a,b)=>a.start.localeCompare(b.start));
  for(let i=0;i<periods.length;i++){
   const p=periods[i];
-  if(p.end && p.end<p.start)throw Error("O final dos juros não pode ser anterior ao início.");
+  if(p.end && p.end<p.start && !defendantDeposits.length)throw Error("O final dos juros não pode ser anterior ao início.");
   if(i>0){
    const prev=periods[i-1];
    if(!prev.end)throw Error("Informe o final do período anterior antes de adicionar outro período de juros.");
@@ -150,11 +150,11 @@ function collectCorrectionPeriods(){
  const periods=rows.map(el=>({start:el.querySelector(".correction-start").value,end:el.querySelector(".correction-end").value,type:el.querySelector(".correction-type").value})).filter(p=>p.start);
  if(!periods.length)throw Error("Informe ao menos um período de correção monetária.");
  periods.sort((a,b)=>a.start.localeCompare(b.start));
- for(let i=0;i<periods.length;i++){const p=periods[i];if(p.end&&p.end<p.start)throw Error("O final da correção não pode ser anterior ao início.");if(i>0){const prev=periods[i-1];if(!prev.end)throw Error("Informe o final do período anterior antes de adicionar outro índice.");if(p.start<=prev.end)throw Error("Os períodos de correção não podem se sobrepor. O próximo deve começar no mês seguinte ao anterior.");}}
+ for(let i=0;i<periods.length;i++){const p=periods[i];if(p.end&&p.end<p.start&&!defendantDeposits.length)throw Error("O final da correção não pode ser anterior ao início.");if(i>0){const prev=periods[i-1];if(!prev.end)throw Error("Informe o final do período anterior antes de adicionar outro índice.");if(p.start<=prev.end)throw Error("Os períodos de correção não podem se sobrepor. O próximo deve começar no mês seguinte ao anterior.");}}
  return periods;
 }
 const correctionBox=$("singleCorrectionPeriods");
-correctionBox?.addEventListener("click",e=>{const add=e.target.closest(".add-correction-period");if(add){const row=add.closest(".correction-period"),start=row.querySelector(".correction-start"),end=row.querySelector(".correction-end");if(!start.value){alert("Preencha o início do período atual.");return;}if(!end.value){alert("Preencha o final do período atual antes de adicionar outro índice.");return;}if(end.value<start.value){alert("O final não pode ser anterior ao início.");return;}const clone=row.cloneNode(true);clone.querySelector(".correction-start").value="";clone.querySelector(".correction-end").value="";clone.querySelector(".correction-type").value=row.querySelector(".correction-type").value;clone.querySelector(".add-correction-period").outerHTML='<button type="button" class="btn secondary remove-correction-period" title="Excluir período">×</button>';correctionBox.appendChild(clone);return;}const remove=e.target.closest(".remove-correction-period");if(remove&&correctionBox.querySelectorAll(".correction-period").length>1)remove.closest(".correction-period").remove();});
+correctionBox?.addEventListener("click",e=>{const add=e.target.closest(".add-correction-period");if(add){const row=add.closest(".correction-period"),start=row.querySelector(".correction-start"),end=row.querySelector(".correction-end");if(!start.value){alert("Preencha o início do período atual.");return;}if(!end.value){alert("Preencha o final do período atual antes de adicionar outro índice.");return;}if(end.value<start.value){alert("O final não pode ser anterior ao início.");return;}const clone=row.cloneNode(true);clone.querySelector(".correction-start").value="";clone.querySelector(".correction-end").value="";clone.querySelector(".correction-type").value=row.querySelector(".correction-type").value;clone.querySelector(".add-correction-period").outerHTML='<button type="button" class="btn secondary remove-correction-period" title="Excluir período">×</button>';correctionBox.appendChild(clone);if(defendantDeposits.length)applyDefendantDepositDateLock();return;}const remove=e.target.closest(".remove-correction-period");if(remove&&correctionBox.querySelectorAll(".correction-period").length>1)remove.closest(".correction-period").remove();});
 document.querySelectorAll(".interest-periods:not(.correction-periods)").forEach(box=>box.addEventListener("click",e=>{
  const add=e.target.closest(".add-interest-period");
  if(add){
@@ -169,6 +169,7 @@ document.querySelectorAll(".interest-periods:not(.correction-periods)").forEach(
   clone.querySelector(".interest-type").value=row.querySelector(".interest-type").value;
   clone.querySelector(".add-interest-period").outerHTML='<button type="button" class="btn secondary remove-interest-period" title="Excluir período">×</button>';
   box.appendChild(clone);
+  if(defendantDeposits.length)applyDefendantDepositDateLock();
   return;
  }
  const remove=e.target.closest(".remove-interest-period");
@@ -346,13 +347,60 @@ function renderDefendantDeposits(){
 }
 $("defendantDepositForms")?.addEventListener("click",e=>{const b=e.target.closest(".remove-def-deposit-row");if(b){const rows=$("defendantDepositForms").querySelectorAll(".defendant-deposit-form");if(rows.length>1)b.closest(".defendant-deposit-form").remove();else b.closest(".defendant-deposit-form").querySelectorAll("input").forEach(i=>i.value=i.classList.contains("defDepositAmount")?"0":"");}});
 $("addDefDepositRow")?.addEventListener("click",()=>{const row=$("defendantDepositForms").querySelector(".defendant-deposit-form").cloneNode(true);row.querySelectorAll("input").forEach(i=>i.value=i.classList.contains("defDepositAmount")?"0":"");row.insertAdjacentHTML("beforeend",'<button type="button" class="btn secondary remove-def-deposit-row">Remover</button>');$("defendantDepositForms").appendChild(row);});
-function applyDefendantDepositDateLock(){
- const fields=[$("correctionEndDate"),$("bulkCorrectionEndDate")].filter(Boolean);
- if(!defendantDeposits.length){fields.forEach(f=>{f.readOnly=false;f.removeAttribute("title");});return;}
- const first=defendantDeposits.map(d=>monthKey(d.date)).sort()[0];let [y,m]=first.split("-").map(Number);m--;if(m===0){m=12;y--;}const limit=`${y}-${String(m).padStart(2,"0")}`;
- fields.forEach(f=>{f.value=limit;f.readOnly=true;f.title="Data vinculada ao primeiro depósito judicial";f.onclick=()=>{if(confirm("Esta data foi definida pelo primeiro depósito judicial. Deseja desbloquear este campo para edição?")){f.readOnly=false;f.focus();}};});
- rubrics.forEach(r=>{r.correctionEndDate=limit;if(Array.isArray(r.correctionPeriods)&&r.correctionPeriods.length){const last=r.correctionPeriods[r.correctionPeriods.length-1];last.end=limit;}});
+const manuallyUnlockedDateFields = new WeakSet();
+function ensureDateLockControl(field){
+ const wrap=field.closest(".field"); if(!wrap)return;
+ let control=wrap.querySelector(":scope > .date-lock-control");
+ if(!control){
+  control=document.createElement("button"); control.type="button"; control.className="date-lock-control";
+  control.setAttribute("aria-label","Desbloquear edição excepcional da data");
+  control.title="Desbloquear edição excepcional";
+  control.innerHTML='<span aria-hidden="true">🔒</span>';
+  field.insertAdjacentElement("afterend",control);
+  control.addEventListener("click",()=>{
+   const isUnlocked=manuallyUnlockedDateFields.has(field);
+   if(isUnlocked){
+    if(!confirm("Deseja bloquear novamente este campo e restaurar o termo final definido pelo depósito mais antigo?"))return;
+    manuallyUnlockedDateFields.delete(field); applyDefendantDepositDateLock(); return;
+   }
+   if(!confirm("Este termo final foi definido automaticamente pelo depósito judicial mais antigo do réu. A edição é excepcional e pode alterar o resultado da liquidação. Deseja desbloquear somente este campo?"))return;
+   manuallyUnlockedDateFields.add(field); field.readOnly=false; field.classList.add("date-manually-unlocked");
+   control.innerHTML='<span aria-hidden="true">🔓</span>'; control.title="Campo desbloqueado — clique para bloquear novamente";
+   control.setAttribute("aria-label","Bloquear novamente este campo");
+  });
+ }
+ return control;
 }
+function applyDefendantDepositDateLock(){
+ const correctionFields=[$("correctionEndDate"),$("bulkCorrectionEndDate"),...document.querySelectorAll(".correction-end")].filter(Boolean);
+ const interestFields=[...document.querySelectorAll(".interest-end")];
+ const all=[...new Set([...correctionFields,...interestFields])];
+ if(!defendantDeposits.length){
+  all.forEach(f=>{f.readOnly=false;f.removeAttribute("title");f.classList.remove("date-manually-unlocked");const c=f.closest(".field")?.querySelector(":scope > .date-lock-control");if(c)c.remove();manuallyUnlockedDateFields.delete(f);});
+  return;
+ }
+ const first=defendantDeposits.map(d=>monthKey(d.date)).filter(Boolean).sort()[0];
+ all.forEach(f=>{
+  const control=ensureDateLockControl(f);
+  if(manuallyUnlockedDateFields.has(f)){
+   f.readOnly=false;f.classList.add("date-manually-unlocked");
+   if(control){control.innerHTML='<span aria-hidden="true">🔓</span>';control.title="Campo desbloqueado — clique para bloquear novamente";control.setAttribute("aria-label","Bloquear novamente este campo");}
+  }else{
+   f.value=first;f.readOnly=true;f.title="Termo final vinculado à competência do depósito mais antigo do réu";
+   f.classList.remove("date-manually-unlocked");
+   if(control){control.innerHTML='<span aria-hidden="true">🔒</span>';control.title="Desbloquear edição excepcional";control.setAttribute("aria-label","Desbloquear edição excepcional da data");}
+  }
+ });
+ // Mantém as rubricas cadastradas sincronizadas com o marco automático somente
+ // quando o campo correspondente não foi excepcionalmente desbloqueado.
+ const correctionUnlocked=correctionFields.some(f=>manuallyUnlockedDateFields.has(f));
+ const interestUnlocked=interestFields.some(f=>manuallyUnlockedDateFields.has(f));
+ rubrics.forEach(r=>{
+  if(!correctionUnlocked){r.correctionEndDate=first;if(Array.isArray(r.correctionPeriods)&&r.correctionPeriods.length){const last=r.correctionPeriods[r.correctionPeriods.length-1];if(last.start<=first)last.end=first;}}
+  if(!interestUnlocked){r.interestEndDate=first+"-01";if(Array.isArray(r.interestPeriods)&&r.interestPeriods.length){const last=r.interestPeriods[r.interestPeriods.length-1];if(last.start<=first)last.end=first;}}
+ });
+}
+
 function syncDefendantPartyOptions(){const names=($("defendants")?.value||"").split(/\n|;/).map(x=>x.trim()).filter(Boolean);document.querySelectorAll(".defDepositParty").forEach(sel=>{const old=sel.value;sel.innerHTML='<option value="">Selecione o réu</option>'+names.map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join("");if(names.includes(old))sel.value=old;});}
 $("defendants")?.addEventListener("input",syncDefendantPartyOptions);syncDefendantPartyOptions();
 $("registerDefDeposits")?.addEventListener("click",()=>{
@@ -363,7 +411,7 @@ $("registerDefDeposits")?.addEventListener("click",()=>{
  if(valid.some(d=>!d.date||!d.party))return alert("Informe data, valor e réu depositante para cada depósito.");
  const all=[...defendantDeposits,...valid].sort((x,y)=>monthKey(x.date).localeCompare(monthKey(y.date)));
  const keys=all.map(d=>monthKey(d.date));if(new Set(keys).size!==keys.length)return alert("Há mais de um depósito na mesma competência. Consolide os valores em um único lançamento.");
- if(!defendantDeposits.length&&!confirm("A data do primeiro depósito será o marco de atualização da condenação. Será considerada apenas a competência (mês/ano), e a condenação será apurada até o mês anterior. Deseja continuar?"))return;
+ if(!defendantDeposits.length&&!confirm("A competência (mês/ano) do depósito mais antigo do réu definirá automaticamente o termo final da correção monetária e dos juros nas rubricas de dano moral e danos materiais. Deseja continuar?"))return;
  defendantDeposits.push(...valid);defendantDeposits.sort((x,y)=>monthKey(x.date).localeCompare(monthKey(y.date)));applyDefendantDepositDateLock();renderDefendantDeposits();run();
  $("defendantDepositForms").innerHTML=`<div class="deposit-form defendant-deposit-form row"><div class="field"><label>Valor depositado (R$)</label><input class="defDepositAmount" type="number" min="0" step=".01" value="0"></div><div class="field"><label>Data do depósito</label><input class="defDepositDate" type="date"></div><div class="field"><label>Réu depositante</label><select class="defDepositParty"><option value="">Selecione o réu</option></select></div><div class="field"><label>ID do documento nos autos (opcional)</label><input class="defDepositDocumentId" placeholder="Número/ID do documento"></div><div class="field"><label>Observação (opcional)</label><input class="defDepositNote" placeholder="Informação complementar"></div></div>`;syncDefendantPartyOptions();
 });

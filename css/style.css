@@ -268,3 +268,32 @@ html,body{background:var(--cj-ivory);color:var(--cj-text)}
 .additional-settings-block .field{margin-bottom:8px}
 @media(max-width:850px){.parameters-panel>.scenario-tools{align-items:flex-start;flex-direction:column}.scenario-actions{justify-content:flex-start}.defendant-deposit-form{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:700px){.workspace-sticky{padding:7px 0 5px}.workspace-sticky .page-intro h2{font-size:22px}.workspace-sticky .intro-mark{display:none}.workspace-sticky .notice{font-size:10px}.workspace-sticky .tabbar{grid-template-columns:repeat(5,minmax(0,1fr));overflow-x:auto}.workspace-sticky .tab-button{justify-content:center;white-space:normal;min-width:0;min-height:34px;padding:4px 3px;font-size:10px;gap:3px}.workspace-sticky .tab-number{width:17px;height:17px;flex-basis:17px}.workspace-sticky .tab-button:last-child{grid-column:auto}.identity-fields,.legal-details-content,.composition-description-block,.additional-settings-block{grid-template-columns:1fr}.identity-fields .defendants-field{grid-column:auto}.legal-details summary span{display:none}.defendant-deposit-form{grid-template-columns:1fr}.parameters-panel{padding:12px}}
+
+/* v77.5 — identificação numérica das etapas: verde vibrante com numeral amarelo */
+.tab-number,.step-chip{background:#009B4D!important;color:#FFCC00!important;border:1px solid #008843!important;box-shadow:0 2px 5px rgba(0,120,58,.16)}
+.tab-button[aria-selected=true] .tab-number,.tab-button.active .tab-number{background:#009B4D!important;color:#FFCC00!important;border-color:#007f3c!important}
+
+/* v77.6 — desbloqueio excepcional dos termos finais vinculados a depósito */
+.date-lock-control{display:inline-grid;place-items:center;width:30px;height:30px;margin:6px 0 0 7px;padding:0;border:1px solid #c9d9ce;border-radius:8px;background:#f2f8f3;color:#176b3a;cursor:pointer;vertical-align:middle;font-size:14px;line-height:1;}
+.date-lock-control:hover{background:#e5f3e8;border-color:#009B4D;}
+.date-lock-control:focus-visible{outline:2px solid #009B4D;outline-offset:2px;}
+input.date-manually-unlocked{border-color:#d39a25!important;background:#fffaf0!important;box-shadow:0 0 0 2px rgba(255,204,0,.16);}
+
+
+/* v77.7 — ajuste de espaço para o cadeado nos períodos de juros */
+@media(min-width:701px){
+  .interest-period{grid-template-columns:minmax(130px,1fr) minmax(130px,1fr) minmax(200px,1.28fr);}
+  .interest-period .field:has(> input.interest-end){grid-template-columns:minmax(0,1fr) 37px;align-items:end;}
+  .interest-period .field:has(> input.interest-end) > label{grid-column:1 / -1;}
+  .interest-period .field:has(> input.interest-end) > input{grid-column:1;min-width:0;}
+  .interest-period .field:has(> input.interest-end) > .date-lock-control{grid-column:2;grid-row:2;margin:0;width:30px;height:30px;align-self:center;}
+}
+
+/* v77.8 — reduz a largura do campo Final da correção para acomodar o cadeado na mesma linha */
+@media(min-width:701px){
+  .correction-period{grid-template-columns:minmax(130px,1fr) minmax(130px,1fr) minmax(200px,1.28fr);}
+  .correction-period .field:has(> input.correction-end){grid-template-columns:minmax(0,1fr) 37px;align-items:end;}
+  .correction-period .field:has(> input.correction-end) > label{grid-column:1 / -1;}
+  .correction-period .field:has(> input.correction-end) > input{grid-column:1;min-width:0;}
+  .correction-period .field:has(> input.correction-end) > .date-lock-control{grid-column:2;grid-row:2;margin:0;width:30px;height:30px;align-self:center;}
+}
