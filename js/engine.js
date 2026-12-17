@@ -15,9 +15,19 @@ function calc(r,base,series,settings){
  // O limite efetivo é o menor entre o fim escolhido e o mês anterior à data-base.
  const corrEnd=month(requestedCorrEnd)>baseLimit?baseLimit:month(requestedCorrEnd);
  const intEnd=month(requestedIntEnd)>baseLimit?baseLimit:month(requestedIntEnd);
- if(r.correctionDate>base||r.interestDate>base||month(r.correctionDate)>corrEnd||month(r.interestDate)>intEnd)throw Error("O termo inicial é posterior ao último mês incluído na atualização.");
- if(month(requestedCorrEnd)>baseMonth||month(requestedIntEnd)>baseMonth)throw Error("Uma das datas finais é posterior à data-base.");
- if(r.correctionDate>corrEnd||r.interestDate>intEnd)throw Error("Termo final anterior ao termo inicial.");
+ // Compare competências normalizadas (YYYY-MM), nunca strings de datas completas
+ // com campos mensais. Isso evita rejeitar encadeamentos válidos como
+ // correção 01/2024–05/2025 seguida de SELIC 06/2025–10/2026.
+ const correctionStartMonth=month(r.correctionDate);
+ const interestStartMonth=month(r.interestDate);
+ const allowTruncatedPeriods=!!settings?.allowTruncatedPeriods;
+ // Em apurações intermediárias (ex.: imediatamente antes do primeiro depósito),
+ // períodos que ainda não começaram devem simplesmente não incidir. Não são erro.
+ if(!allowTruncatedPeriods){
+  if(correctionStartMonth>baseLimit||interestStartMonth>baseLimit)throw Error("O termo inicial é posterior ao último mês incluído na atualização.");
+  if(correctionStartMonth>corrEnd||interestStartMonth>intEnd)throw Error("O termo final da atualização é anterior ao termo inicial.");
+  if(month(requestedCorrEnd)>baseMonth||month(requestedIntEnd)>baseMonth)throw Error("Uma das datas finais é posterior à data-base.");
+ }
  if(!Number.isFinite(+r.amount)||+r.amount<0)throw Error("Principal inválido.");
  const principal=+r.amount*(r.kind==="material2"?2:1);
  const cutoff=(["material","material2"].includes(r.kind)&&Array.isArray(r.interestPeriods)&&r.interestPeriods.length) ? "9999-12" : (settings?.cutoff || "2021-12");
@@ -30,8 +40,8 @@ function calc(r,base,series,settings){
  const interestPeriods=Array.isArray(r.interestPeriods)&&r.interestPeriods.length?r.interestPeriods:null;
  let corrected=principal, interest=0, trace=[], corrFactor=1, intPct=0, preSelicPct=0, singleFactor=1, postInterestFactor=1, hasSingleRegime=false;
  const allMonths=new Set([
-  ...months(r.correctionDate,corrEnd),
-  ...months(r.interestDate,intEnd)
+  ...(correctionStartMonth<=corrEnd?months(r.correctionDate,corrEnd):[]),
+  ...(interestStartMonth<=intEnd?months(r.interestDate,intEnd):[])
  ].filter(m=>m<=baseLimit));
  const ordered=[...allMonths].sort();
  const postInterestByMonth=[];
@@ -149,6 +159,36 @@ function updateAuthorDeposits(deposits,base,series,rubrics){
   return {...d,original,correctionFactor:factor,correctionValue:money(original*(factor-1)),updated:money(original*factor),interest:0,audit};
  });
 }
-function calculate(rubrics,base,series,deposits,settings={}){const rows=rubrics.map(r=>calc(r,base,series,settings));const gross=money(rows.reduce((a,r)=>a+r.total,0));const depositDetails=updateAuthorDeposits(deposits,base,series,rubrics);const depOriginal=money(depositDetails.reduce((a,d)=>a+d.original,0));const depUpdated=money(depositDetails.reduce((a,d)=>a+d.updated,0));const compensate=!!settings.compensateAuthorDeposits;return {baseDate:base,rows,gross,deposits:depOriginal,depositsUpdated:depUpdated,depositDetails,compensatedDeposits:compensate?depUpdated:0,net:money(gross-(compensate?depUpdated:0)),settings};}
+function previousMonth(ym){let [y,m]=ym.split("-").map(Number);m--;if(m===0){m=12;y--;}return `${y}-${String(m).padStart(2,"0")}`;}
+function nextMonth(ym){let [y,m]=ym.split("-").map(Number);m++;if(m===13){m=1;y++;}return `${y}-${String(m).padStart(2,"0")}`;}
+function updateDefendantDeposits(defendantDeposits,base,series,rubrics,settings,feesPercent){
+ const ordered=[...(defendantDeposits||[])].sort((a,b)=>month(a.date).localeCompare(month(b.date)));
+ if(!ordered.length)return {rows:[],balance:0,excess:0,initial:0};
+ const first=month(ordered[0].date);
+ // A condenação inicial é calculada até a competência anterior ao primeiro depósito.
+ const initialBase=first+'-01';
+ const initialSettings={...settings,allowTruncatedPeriods:true};
+ const initialRows=rubrics.map(r=>calc({...r,correctionEndDate:previousMonth(first),interestEndDate:previousMonth(first)},initialBase,series,initialSettings));
+ const initialGross=money(initialRows.reduce((a,r)=>a+r.total,0));
+ const fees=money(settings.feesEnabled?initialGross*(Number(feesPercent)||0)/100:0);
+ let balance=money(initialGross+fees), excess=0, cursor=first, rows=[];
+ const reference=rubrics.find(r=>Array.isArray(r.correctionPeriods)&&r.correctionPeriods.length);
+ const periods=reference?[...reference.correctionPeriods].sort((a,b)=>a.start.localeCompare(b.start)):[];
+ function update(amount,start,end){let value=amount, factor=1, trace=[];if(!start||!end||start>end)return {value:money(value),factor,trace};for(const m of months(start,end)){const period=periods.find(p=>m>=p.start&&m<=(p.end||end));if(!period||period.type==="NONE")continue;const type=period.type;let f;if(["SELIC_PERCENT"].includes(type)){const v=factorFor(series,type,m);f=1+v/100;}else if(["SELIC","SELIC_FACTOR"].includes(type)){f=factorFor(series,"SELIC_FACTOR",m);}else if(type==="TAXA_LEGAL"||type==="TAXA_LEGAL_PREVIDENCIARIA"){const v=factorFor(series,type,m);f=1+v/100;}else{f=factorFor(series,type,m);}value*=f;factor*=f;trace.push({month:m,type,factor:f,accumulated:factor});}return {value:money(value),factor,trace};}
+ ordered.forEach((d,i)=>{
+  const comp=month(d.date);if(!/^\d{4}-\d{2}$/.test(comp))throw Error("Data inválida em depósito do réu.");
+  const before=previousMonth(comp);
+  if(i===0){const paid=money(Number(d.amount)||0);const applied=Math.min(balance,paid);balance=money(balance-applied);excess=money(excess+paid-applied);rows.push({date:d.date,competence:comp,before,opening:initialGross+fees,deposit:paid,applied,closing:balance,excess:money(paid-applied),factor:1,trace:[],party:d.party||"",documentId:d.documentId||"",note:d.note||""});}
+  else {
+   const upd=update(balance,cursor,before);balance=upd.value;
+   const paid=money(Number(d.amount)||0),applied=Math.min(balance,paid);balance=money(balance-applied);excess=money(excess+paid-applied);
+   rows.push({date:d.date,competence:comp,before,opening:upd.value,deposit:paid,applied,closing:balance,excess:money(paid-applied),factor:upd.factor,trace:upd.trace,party:d.party||"",documentId:d.documentId||"",note:d.note||""});
+  }
+  cursor=comp;
+ });
+ const end=previousMonth(month(base));const finalUpdate=update(balance,cursor,end);balance=finalUpdate.value;
+ return {rows,balance:money(balance),excess:money(excess),initial:money(initialGross+fees),finalFactor:finalUpdate.factor,finalTrace:finalUpdate.trace};
+}
+function calculate(rubrics,base,series,deposits,settings={}){const rows=rubrics.map(r=>calc(r,base,series,settings));const gross=money(rows.reduce((a,r)=>a+r.total,0));const depositDetails=updateAuthorDeposits(deposits,base,series,rubrics);const depOriginal=money(depositDetails.reduce((a,d)=>a+d.original,0));const depUpdated=money(depositDetails.reduce((a,d)=>a+d.updated,0));const compensate=!!settings.compensateAuthorDeposits;const defendant=updateDefendantDeposits(settings.defendantDeposits,base,series,rubrics,settings,settings.feesPercent);const feesAmount=money(settings.feesEnabled?gross*(Number(settings.feesPercent)||0)/100:0);const netBeforeDefendant=money(gross+feesAmount-(compensate?depUpdated:0));return {baseDate:base,rows,gross,feesAmount,deposits:depOriginal,depositsUpdated:depUpdated,depositDetails,compensatedDeposits:compensate?depUpdated:0,net:money(netBeforeDefendant-(defendant.rows.length?defendant.balance:0)),defendant,settings};}
 g.LiquidacaoEngine={calculate,months,money};
 })(window);

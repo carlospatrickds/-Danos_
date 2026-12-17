@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<link rel="stylesheet" href="css/style.css?v=67"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="css/style.css?v=77"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ContadJus — Liquidação Cível</title>
 
 
@@ -23,7 +23,7 @@
   <div class="top-inner">
     <div class="brand-mark" aria-hidden="true">CJ</div>
     <div class="brand-copy"><div class="eyebrow">CONTADORIA JUDICIAL · FERRAMENTA DE TRABALHO</div><h1>Contad<span>Jus</span> <i>/</i> Liquidação Cível</h1><p>Atualização de condenações, rubricas e abatimentos em um único fluxo de trabalho.</p></div>
-    <div class="top-meta"><span class="status-dot"></span><span>Ambiente local</span><span class="version-pill">v68 · parâmetros e depósitos separados</span></div>
+    <div class="top-meta"><span class="status-dot"></span><span>Ambiente local</span><span class="version-pill">v74 · cenários e auditoria de períodos</span></div>
   </div>
 </header>
 <main class="wrap">
@@ -39,13 +39,23 @@
 
 <select id="kind" class="hidden" aria-hidden="true" tabindex="-1"><option value="material">Danos materiais — vários descontos</option><option value="material2">Danos materiais — vários descontos em dobro</option><option value="moral" selected>Dano moral — valor único</option><option value="honorarios">Honorários — valor único</option><option value="despesa">Despesa/reembolso — valor único</option></select>
 <div class="grid">
-<section class="panel" data-tab-content="parametros"><div class="section-heading"><div><div class="eyebrow dark">ETAPA 01</div><h2>Identificação do processo</h2><p>Os dados gerais identificam a liquidação e registram o contexto jurídico usado na conferência.</p></div><span class="section-icon">⌕</span></div>
+<section class="panel" data-tab-content="parametros"><div class="subpanel scenario-tools" style="margin-bottom:14px"><h3>Gerenciamento de cenários</h3><p class="muted">Salve os parâmetros, rubricas, períodos e depósitos em arquivo JSON. Os resultados calculados não são incluídos; ao carregar, o cálculo será refeito.</p><div class="actions"><button type="button" class="btn" id="saveScenario">Salvar cenário (JSON)</button><button type="button" class="btn secondary" id="loadScenario">Carregar cenário</button><button type="button" class="btn danger" id="clearScenario">Limpar cenário</button><input type="file" id="scenarioFile" accept=".json,application/json" hidden></div><small class="muted" id="scenarioStatus" aria-live="polite">Formato de cenário v1.</small></div><div class="section-heading"><div><div class="eyebrow dark">ETAPA 01</div><h2>Identificação do processo</h2><p>Os dados gerais identificam a liquidação e registram o contexto jurídico usado na conferência.</p></div><span class="section-icon">⌕</span></div>
 <div class="field"><label>Número do processo</label><input id="processNumber" placeholder="Ex.: 0000000-00.0000.4.05.8300"></div>
 <div class="field"><label>Parte autora</label><input id="claimantName" placeholder="Nome completo da parte autora"></div>
 <div class="field"><label>Réus (um por linha)</label><textarea id="defendants" rows="3" placeholder="Nome do réu 1&#10;Nome do réu 2"></textarea></div>
 <div class="field"><label>Natureza do devedor</label><select id="debtorNature"><option value="fazenda">Fazenda Pública</option><option value="nao-fazenda">Não Fazenda Pública</option><option value="misto">Responsabilidade mista / subsidiária</option></select></div>
 <div class="field"><label>Enquadramento / fundamento jurídico</label><input id="debtorBasis" placeholder="Ex.: ente público subsidiário, natureza da condenação, título judicial"></div>
 <p class="muted">Este campo registra o enquadramento para orientar a escolha dos regimes em cada rubrica. Não aplica automaticamente uma regra jurídica sem conferência do título.</p>
+<hr class="section-divider">
+<div class="section-heading compact-heading"><div><div class="eyebrow dark">DEPÓSITOS DO RÉU</div><h3>Depósitos para pagamento ou garantia da condenação</h3><p>Registre separadamente os depósitos efetuados pelo réu. Eles não se confundem com valores devolvidos pelo autor.</p></div></div>
+<div class="field"><label>Houve depósito judicial realizado pelo réu?</label><div class="choice-row"><label><input type="radio" name="hasDefendantDeposit" value="no" checked> Não</label><label><input type="radio" name="hasDefendantDeposit" value="yes"> Sim</label></div></div>
+<div id="defendantDepositFields" hidden>
+ <div id="defendantDepositForms"><div class="deposit-form defendant-deposit-form row"><div class="field"><label>Valor depositado (R$)</label><input class="defDepositAmount" type="number" min="0" step=".01" value="0"></div><div class="field"><label>Data do depósito</label><input class="defDepositDate" type="date"></div><div class="field"><label>Réu depositante</label><select class="defDepositParty"><option value="">Selecione o réu</option></select></div><div class="field"><label>ID do documento nos autos</label><input class="defDepositDocumentId" placeholder="Número/ID do documento"></div><div class="field"><label>Observação</label><input class="defDepositNote" placeholder="Informação complementar (opcional)"></div></div></div>
+ <div class="actions"><button class="btn secondary" id="addDefDepositRow" type="button">＋ Adicionar outro depósito</button><button class="btn" id="registerDefDeposits" type="button">Registrar depósitos do réu</button></div>
+ <div id="defendantDeposits"></div>
+ <p class="muted">Cada depósito funciona como marco de atualização forçada: a condenação será apurada até a competência anterior ao depósito, comparada ao valor depositado e o saldo devedor ou excedente seguirá para a etapa seguinte. O excedente será corrigido monetariamente, sem juros de mora.</p>
+</div>
+
 <div class="field"><label>Composição da condenação</label><div class="choice-row"><label><input type="checkbox" id="includeMoral" checked> Dano moral</label><label><input type="checkbox" id="includeMaterial" checked> Dano material</label></div><small class="muted">Somente as abas selecionadas ficarão disponíveis para lançamento.</small></div>
 <div class="subpanel" style="margin-top:14px"><h3>Honorários de sucumbência</h3><div class="field"><label>Houve condenação em honorários de sucumbência?</label><div class="choice-row"><label><input type="radio" name="hasFees" value="no" checked> Não</label><label><input type="radio" name="hasFees" value="yes"> Sim</label></div></div><div id="feesFields" hidden><div class="row"><div class="field"><label>ID do documento da decisão</label><input id="feesDocumentId" placeholder="Número/ID do documento nos autos"></div><div class="field"><label>Percentual (%)</label><input id="feesPercent" type="number" min="0" max="100" step="0.01" placeholder="Ex.: 10"></div></div><p class="muted">Base de cálculo: valor total atualizado da condenação, antes da consideração dos depósitos realizados pelo autor.</p></div></div>
 <div class="subpanel" style="margin-top:14px"><h3>Depósitos realizados pelo autor</h3><div class="field"><label>Houve depósito pelo autor?</label><div class="choice-row"><label><input type="radio" name="hasAuthorDeposit" value="no" checked> Não</label><label><input type="radio" name="hasAuthorDeposit" value="yes"> Sim</label></div></div><div id="authorDepositDecisionFields" hidden><div class="field"><label>A decisão determina a compensação do depósito recebido pelo autor?</label><div class="choice-row"><label><input type="radio" name="compensateAuthorDeposit" value="no" checked> Não</label><label><input type="radio" name="compensateAuthorDeposit" value="yes"> Sim</label></div></div><div class="field" id="compensationDocumentField" hidden><label>ID do documento que determina a compensação</label><input id="compensationDocumentId" placeholder="Número/ID do documento nos autos"></div><p class="muted">Os depósitos serão atualizados monetariamente pelos mesmos índices de correção da condenação, sem juros de mora. A compensação somente será considerada quando determinada judicialmente.</p></div></div>
@@ -66,7 +76,7 @@
   <div class="form-block-title"><span class="step-chip">A</span><div><h3>Valor e marcos temporais</h3><p>Preencha os dados principais da condenação.</p></div></div>
   <div class="row"><div class="field"><label>Valor principal (R$)</label><input id="amount" type="number" min="0" step=".01" value="5000"></div><div class="field"><label>Data do principal</label><input id="principalDate" type="date" value="2024-01-15"></div></div>
   <input type="hidden" id="correctionDate" value="2024-01"><input type="hidden" id="correctionEndDate" value="">
-  <div class="field"><label>Encadeamento da correção monetária</label><div class="muted">Cadastre períodos sucessivos. Cada período terá seu próprio índice; não pode haver sobreposição de competências.</div>
+  <div class="field"><label>1. Encadeamento da correção monetária</label><div class="muted">Cadastre períodos sucessivos. Cada período terá seu próprio índice; não pode haver sobreposição de competências.</div>
     <div class="interest-periods correction-periods" id="singleCorrectionPeriods"><div class="row interest-period correction-period">
       <div class="field"><label>Início da correção</label><input type="month" class="correction-start" value="2024-01"></div>
       <div class="field"><label>Final da correção</label><input type="month" class="correction-end"></div>
@@ -74,7 +84,6 @@
     </div></div>
   </div>
   <div class="field"><label>Períodos de juros</label><div class="muted">Adicione períodos sucessivos quando o critério de juros mudar. Exemplo: 09/2024 até 10/2026.</div><div class="interest-periods" id="singleInterestPeriods"><div class="row interest-period"><div class="field"><label>Início</label><input type="month" class="interest-start" value="2024-09"></div><div class="field"><label>Final</label><input type="month" class="interest-end" value="2026-10"></div><div class="field"><label>Juros aplicáveis</label><div class="select-plus"><select class="interest-type"><option value="SELIC_PERCENT">SELIC percentual (juros)</option><option value="TAXA_LEGAL">Taxa Legal</option><option value="TAXA_LEGAL_PREVIDENCIARIA">Taxa Legal Previdenciária</option><option value="SELIC">SELIC como índice único</option><option value="FIX05">0,5% ao mês</option><option value="FIX1">1% ao mês</option><option value="NONE">Sem juros</option></select><button type="button" class="btn secondary add-interest-period" title="Adicionar outro período">＋</button></div></div></div></div></div>
-  <div class="row"><div class="field"><label>Índice de correção</label><select id="correction"><option value="IPCAE">IPCA-E/IPCA-15</option><option value="IPCA">IPCA</option><option value="INPC">INPC</option><option value="NONE">Sem correção</option></select></div></div>
   <div class="form-footer"><div><b>Pronto para incluir?</b><small>Revise o valor e os marcos temporais antes de adicionar.</small></div><button class="btn primary-action" id="addSingle"><span>＋</span> Adicionar rubrica</button></div>
 </div>
 
@@ -89,9 +98,9 @@
 
 <div id="bulkMaterial">
   <div class="field"><label>Cole os descontos materiais (uma linha por competência)</label><textarea id="bulkValues" rows="5" placeholder="MM/AAAA; valor&#10;01/2024; 100,00"></textarea></div>
-  <div class="field"><label>Encadeamento dos juros</label><div class="interest-periods" id="bulkInterestPeriods"><div class="row interest-period"><div class="field"><label>Início dos juros</label><input type="month" class="interest-start" value="2024-03"></div><div class="field"><label>Final dos juros</label><input type="month" class="interest-end"></div><div class="field"><label>Juros</label><div class="select-plus"><select class="interest-type"><option value="SELIC_PERCENT">SELIC percentual (juros)</option><option value="TAXA_LEGAL">Taxa Legal</option><option value="TAXA_LEGAL_PREVIDENCIARIA">Taxa Legal Previdenciária</option><option value="SELIC">SELIC como índice único</option><option value="FIX05">0,5% ao mês</option><option value="FIX1">1% ao mês</option><option value="NONE">Sem juros</option></select><button type="button" class="btn secondary add-interest-period" title="Adicionar outro período">＋</button></div></div></div></div>
+  <div class="field"><label>2. Encadeamento dos juros</label><div class="interest-periods" id="bulkInterestPeriods"><div class="row interest-period"><div class="field"><label>Início dos juros</label><input type="month" class="interest-start" value="2024-03"></div><div class="field"><label>Final dos juros</label><input type="month" class="interest-end"></div><div class="field"><label>Juros</label><div class="select-plus"><select class="interest-type"><option value="SELIC_PERCENT">SELIC percentual (juros)</option><option value="TAXA_LEGAL">Taxa Legal</option><option value="TAXA_LEGAL_PREVIDENCIARIA">Taxa Legal Previdenciária</option><option value="SELIC">SELIC como índice único</option><option value="FIX05">0,5% ao mês</option><option value="FIX1">1% ao mês</option><option value="NONE">Sem juros</option></select><button type="button" class="btn secondary add-interest-period" title="Adicionar outro período">＋</button></div></div></div></div>
   <div class="field material-correction-section">
-    <label>Encadeamento da correção monetária</label>
+    <label>1. Encadeamento da correção monetária</label>
     <div class="muted">Os períodos definem qual índice será aplicado em cada competência. Cada parcela inicia sua própria correção na competência em que ocorreu; o início abaixo é apenas a referência inicial do encadeamento. Cadastre novos períodos quando o índice mudar, sem sobreposição.</div>
     <div class="interest-periods correction-periods material-correction-periods" id="bulkCorrectionPeriods">
       <div class="muted correction-chain-note">Use o botão + ao lado do índice final para inserir os períodos anteriores. O início de cada período será calculado automaticamente a partir da competência das parcelas e do término do período anterior.</div>
@@ -112,19 +121,10 @@
  <div class="memory-clear-row"><button type="button" class="btn danger" data-clear-all-memory="materiais">Limpar toda a memória</button></div><div id="summary-materiais" class="totals"></div><div class="result" id="results-materiais">Nenhum dado nesta memória.</div>
  <div class="actions" style="margin-top:14px"><button class="btn" data-export-memory="materiais">Exportar memória CSV</button><button class="btn secondary" data-print-memory="materiais">Imprimir / salvar PDF</button></div>
  </section>
-<section class="panel" data-tab-content="depositos"><div class="section-heading"><div><div class="eyebrow dark">ETAPA 04</div><h2>Depósitos realizados pelo autor</h2><p>Registre valores devolvidos pelo autor em razão de pagamentos recebidos e discutidos no processo.</p></div><span class="section-icon">↘</span></div>
+<section class="panel" data-tab-content="depositos"><div class="section-heading"><div><div class="eyebrow dark">ETAPA 04</div><h2>Depósitos realizados pelo autor</h2><p>Registre valores devolvidos pelo autor em razão de pagamentos recebidos e discutidos no processo. Os depósitos do réu são definidos e cadastrados previamente na aba Parâmetros.</p></div><span class="section-icon">↘</span></div>
 <div id="depositForms"><div class="deposit-form row"><div class="field"><label>Valor depositado (R$)</label><input class="depositAmount" type="number" min="0" step=".01" value="0"></div><div class="field"><label>Data do depósito</label><input class="depositDate" type="date"></div><div class="field"><label>ID do comprovante nos autos</label><input class="depositDocumentId" placeholder="Número/ID do documento"></div><div class="field"><label>Descrição / origem</label><input class="depositMethod" placeholder="Ex.: devolução de valores recebidos"></div></div></div>
 <div class="actions"><button class="btn secondary" id="addDepositRow" type="button">＋ Adicionar outro depósito</button><button class="btn" id="addDeposit" type="button">Registrar depósitos</button></div>
 <p class="muted">Atualização monetária pelos mesmos índices de correção da condenação, sem juros de mora. A compensação depende da opção registrada na aba Parâmetros.</p><div id="deposits"></div>
-<hr class="section-divider">
-<div class="section-heading compact-heading"><div><div class="eyebrow dark">DEPÓSITOS DO RÉU</div><h3>Depósitos para pagamento ou garantia da condenação</h3><p>Registre separadamente os depósitos efetuados pelo réu. Eles não se confundem com valores devolvidos pelo autor.</p></div></div>
-<div class="field"><label>Houve depósito judicial realizado pelo réu?</label><div class="choice-row"><label><input type="radio" name="hasDefendantDeposit" value="no" checked> Não</label><label><input type="radio" name="hasDefendantDeposit" value="yes"> Sim</label></div></div>
-<div id="defendantDepositFields" hidden>
- <div id="defendantDepositForms"><div class="deposit-form defendant-deposit-form row"><div class="field"><label>Valor depositado (R$)</label><input class="defDepositAmount" type="number" min="0" step=".01" value="0"></div><div class="field"><label>Data do depósito</label><input class="defDepositDate" type="date"></div><div class="field"><label>Réu depositante</label><input class="defDepositParty" placeholder="Nome do réu"></div><div class="field"><label>ID do documento nos autos</label><input class="defDepositDocumentId" placeholder="Número/ID do documento"></div><div class="field"><label>Observação</label><input class="defDepositNote" placeholder="Informação complementar (opcional)"></div></div></div>
- <div class="actions"><button class="btn secondary" id="addDefDepositRow" type="button">＋ Adicionar outro depósito</button><button class="btn" id="registerDefDeposits" type="button">Registrar depósitos do réu</button></div>
- <div id="defendantDeposits"></div>
- <p class="muted">Os depósitos do réu ficam registrados separadamente dos depósitos do autor. A apuração escalonada do saldo global, com atualização entre as datas dos depósitos, ainda exige a definição e implementação do critério de imputação previsto no título judicial.</p>
-</div>
 </section><section class="panel memory-panel per-tab-memory" data-memory-content="depositos" style="margin-top:20px">
  <div class="section-heading"><div><div class="eyebrow dark">RESULTADO DA ABA</div><h2>Memória de cálculo — Depósitos</h2><p>Memória independente dos dados cadastrados nesta etapa.</p></div><span class="section-icon">▦</span></div>
  <div class="memory-clear-row"><button type="button" class="btn danger" data-clear-all-memory="depositos">Limpar toda a memória</button></div><div id="summary-depositos" class="totals"></div><div class="result" id="results-depositos">Nenhum dado nesta memória.</div>
@@ -153,7 +153,7 @@
   <div class="modal-actions"><button type="button" class="btn secondary" id="selicModalBack">Voltar e revisar</button><button type="button" class="btn primary-action" id="selicModalContinue">Entendi, continuar</button></div>
  </div>
 </div>
-<script src="js/engine.js?v=49"></script><script src="js/app.js?v=68"></script><script>
+<script src="js/engine.js?v=49"></script><script src="js/app.js?v=74"></script><script>
 (function(){
   const buttons=[...document.querySelectorAll('.tab-button[data-tab]')];
   const panels=[...document.querySelectorAll('[data-tab-content]')];

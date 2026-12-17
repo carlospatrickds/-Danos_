@@ -1,17 +1,27 @@
-# ContadJus v72 — Correção do encadeamento de índices em danos materiais
+# ContadJus v77 — Depósitos do Réu
 
-Base: ContadJus v71.
+Versão derivada da v76, com implementação inicial do abatimento sucessivo global dos depósitos do réu.
 
-## Correção
-- Corrigido o botão `+` ao lado do índice final: ele agora cria efetivamente um período anterior de correção.
-- Cada período anterior possui índice e termo final próprios.
-- O início de cada período é preenchido automaticamente: o primeiro começa na competência mais antiga das parcelas; os seguintes começam no mês posterior ao término do período anterior.
-- O índice selecionado ao lado do termo final é aplicado no período final, até a data informada.
-- O motor recebe a sequência completa de períodos e continua individualizando o início efetivo da correção de cada parcela.
+## Alterações
+- Depositante selecionado a partir dos réus cadastrados nos Parâmetros.
+- ID do documento e observação opcionais.
+- Data e valor obrigatórios; bloqueio de mais de um depósito na mesma competência.
+- Aviso ao cadastrar o primeiro depósito.
+- Bloqueio dos termos finais de correção pela competência anterior ao primeiro depósito, com opção de desbloqueio individual.
+- Apuração inicial da condenação até o mês anterior ao primeiro depósito; abatimentos sucessivos e atualização do saldo até o depósito seguinte ou a data-base.
+- Memória cronológica dos depósitos do réu na aba Totalização.
 
-## Testes executados
-- `node --check js/app.js`: aprovado.
-- `node --check js/engine.js`: aprovado.
-- Integridade do ZIP: verificada após geração.
+## Regra de atualização do saldo
+O motor utiliza o encadeamento de correção monetária da primeira rubrica que possua períodos de correção cadastrados. SELIC e Taxa Legal são tratadas conforme o tipo configurado. Não são adicionados juros de mora autônomos ao saldo transportado.
 
-O teste visual em navegador e a conferência com séries oficiais devem ser realizados pelo usuário antes de utilizar resultados em cálculos judiciais.
+## Testes realizados nesta entrega
+- `node --check js/app.js`
+- `node --check js/engine.js`
+- Teste automatizado sintético do motor com dois depósitos em competências diferentes, abatimento e atualização intermediária.
+
+## Limitações que exigem conferência funcional
+- O motor utiliza o encadeamento da primeira rubrica com períodos de correção como referência para o saldo global. Se o processo exigir um encadeamento global diferente, ele deverá ser configurado/validado antes de usar o resultado como conta judicial definitiva.
+- A trava de data é aplicada aos campos de termo final gerais; campos que eventualmente sejam criados dinamicamente em outros fluxos devem ser conferidos no navegador.
+- Os três demonstrativos fornecidos foram usados como referências de cenários (insuficiência, quitação/excesso), mas não foi possível reproduzir seus valores finais sem os parâmetros completos e séries de cada cálculo.
+
+Abra a pasta pelo servidor local, por exemplo: `py -m http.server 7000` e acesse `http://localhost:7000/`.

@@ -173,3 +173,42 @@ section[data-tab-content="moral"]:not([hidden]):not(.hidden), section[data-tab-c
 #bulkCorrectionPeriods .material-prior-period{margin-top:10px;align-items:end;}
 #bulkCorrectionPeriods .material-prior-period .period-action{flex:0 0 54px;}
 #bulkCorrectionPeriods .material-prior-period .correction-start[readonly]{background:#eef3f6;}
+
+/* v73 — identidade visual verde, amarelo e marfim; interface compacta */
+:root{--cj-green:#009B4D;--cj-green-dark:#075b36;--cj-yellow:#FFCC00;--cj-ivory:#FAF5E9;--cj-line:#ddd7c9;--cj-text:#24352b}
+html,body{background:var(--cj-ivory);color:var(--cj-text)}
+.top{background:var(--cj-green-dark);padding:16px 26px;box-shadow:0 2px 10px rgba(10,55,34,.12)}
+.top h1,.top h1 span{color:#fff}.top p{color:#e0f1e6}
+.brand-mark{background:var(--cj-yellow);color:var(--cj-green-dark)}
+.wrap{max-width:1600px;padding:18px 22px 28px}
+.page-intro{margin:0 0 12px}.page-intro h2{color:var(--cj-green-dark)}
+.tabbar{background:#fffdf8;border:1px solid var(--cj-line);padding:5px;gap:5px;border-radius:11px;margin-bottom:14px}
+.tab-button{padding:9px 12px;border-radius:8px;color:#496153;font-size:13px}
+.tab-button[aria-selected=true]{background:var(--cj-green);color:#fff;box-shadow:none}
+.tab-number{background:#eaf3ec;color:var(--cj-green-dark);width:24px;height:24px;flex-basis:24px}
+.tab-button[aria-selected=true] .tab-number{background:var(--cj-yellow);color:#28442f}
+.panel{background:#fffefa;border:1px solid var(--cj-line);border-radius:11px;padding:17px 18px;margin-bottom:13px;box-shadow:0 2px 8px rgba(45,54,37,.045)}
+.section-heading{margin-bottom:13px;gap:12px}.section-heading h2{color:var(--cj-green-dark);font-size:19px}.section-heading p{font-size:12px;line-height:1.45}
+.section-icon{background:#e8f4eb;color:var(--cj-green-dark);border-radius:9px;width:36px;height:36px;flex-basis:36px}
+.field{margin-bottom:10px;gap:5px}.field label{font-size:12px;color:#354c3d}.field input,.field select,.field textarea{min-height:36px;padding:7px 9px;border:1px solid #d8d9cc;border-radius:7px;background:#fff;font-size:13px}
+.field input:focus,.field select:focus,.field textarea:focus{outline:2px solid rgba(0,155,77,.18);border-color:var(--cj-green)}
+.btn,.primary-action{min-height:34px;padding:7px 11px;border-radius:7px;font-size:12px;font-weight:700;background:var(--cj-green);border-color:var(--cj-green);color:#fff}
+.btn:hover,.primary-action:hover{background:var(--cj-green-dark);border-color:var(--cj-green-dark)}
+.btn.secondary{background:#fff;border:1px solid #b8cdbd;color:var(--cj-green-dark)}
+.btn.danger{background:#fff4e5;border-color:#e8c86b;color:#765400}
+.subpanel,.rubric-form,.interest-period{padding:11px;border-radius:8px;border-color:#e2ddcf;background:#fffdf7}
+.inline-note,.notice{border-left:3px solid var(--cj-yellow);background:#fff8d9;border-radius:7px;padding:9px 11px}
+.muted,small.muted{color:#69756b;font-size:11px;line-height:1.45}
+.totals{gap:9px;margin:12px 0}.total{padding:11px 13px;border:1px solid #e2ddcf;border-radius:9px;background:#fffefa}.total:before{background:var(--cj-green)}.total small{font-size:10px;margin-bottom:4px;color:#66756a}.total strong{font-size:clamp(17px,1.7vw,22px);color:var(--cj-green-dark)}
+.result table{font-size:11px}.result th,.result td{padding:7px 8px}.result th{background:#eaf3ec;color:var(--cj-green-dark)}
+.summary-table{font-size:11px}.summary-table th{background:#e5f0e7;color:var(--cj-green-dark);padding:8px 7px}.summary-table td{padding:6px 8px}.summary-table .rubric-band td{background:var(--cj-green-dark);border-color:var(--cj-green-dark)}
+.summary-grid{gap:7px}.summary-grid>div{padding:8px;background:#f5f5ed;border-color:#e5e2d7}.summary-grid .grand-total{background:#e7f4e9;border-color:#b8d9c1}.summary-grid .grand-total strong{color:var(--cj-green-dark)}
+.actions{gap:7px}.form-footer{margin-top:10px;padding-top:9px}
+@media(min-width:1001px){.row{gap:10px}.interest-periods{gap:7px}.interest-period{gap:9px}}
+@media(max-width:1000px){.wrap{padding:14px 12px 24px}.top{padding:14px 17px}}
+@media(max-width:700px){.panel{padding:13px}.section-heading h2{font-size:17px}.field input,.field select,.field textarea{min-height:40px}}
+
+/* Memória: índices e períodos em texto corrido, sem quadros ou tabelas */
+.chain-memory-text{margin-top:12px;padding:2px 0 4px;color:#52615b;font-size:.9rem;line-height:1.55}
+.chain-memory-line{margin:3px 0}
+.chain-memory-line strong{color:#244b3a;font-weight:700}
