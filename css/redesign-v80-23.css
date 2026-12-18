@@ -1,0 +1,218 @@
+/* ContadJus v80.23 — Design System UX/UI multicolorido.
+   Camada exclusivamente visual: não altera regras, dados ou cálculos. */
+:root{
+  --cj-brand:#28546B; --cj-brand-dark:#1D4055; --cj-green:#39866F;
+  --cj-bg:#F3F5F6; --cj-text:#263746; --cj-muted:#718096;
+  --cj-line:#DCE3E8; --cj-surface:#FFFFFF;
+  --cj-blue:#3978B8; --cj-blue-soft:#EEF5FB; --cj-blue-line:#D7E5F2;
+  --cj-purple:#8064A8; --cj-purple-soft:#F5F1FA; --cj-purple-line:#E3D9EF;
+  --cj-material:#39866F; --cj-material-soft:#EFF7F2; --cj-material-line:#D5E7DC;
+  --cj-orange:#D58A35; --cj-orange-soft:#FFF6E9; --cj-orange-line:#F0DFC5;
+  --cj-teal:#167C85; --cj-teal-soft:#EDF7F7; --cj-teal-line:#D1E6E6;
+  --cj-slate:#647B91; --cj-slate-soft:#F1F5F8; --cj-slate-line:#D9E2EA;
+  --cj-wine:#A65368; --cj-wine-soft:#FBF1F3; --cj-wine-line:#EAD5DA;
+}
+html{scroll-behavior:smooth}
+body{background:var(--cj-bg);color:var(--cj-text);line-height:1.55}
+.top{background:linear-gradient(112deg,#23485F 0%,#28546B 58%,#39866F 100%);box-shadow:0 5px 20px rgba(27,61,79,.13)}
+.top h1{letter-spacing:-.6px}.top p{font-size:13px}
+.wrap{max-width:1600px;padding:24px clamp(14px,2.2vw,30px) 48px}
+.workspace-sticky{z-index:20;backdrop-filter:blur(12px);background:rgba(243,245,246,.94);padding-bottom:7px}
+.page-intro{margin-bottom:16px}.page-intro h2{color:var(--cj-brand);font-size:clamp(25px,2.3vw,32px)}
+.intro-mark{border-radius:15px;box-shadow:0 3px 14px rgba(30,60,80,.05)}
+.notice{background:#F4F7F8;border:1px solid #DCE5E9;color:#425665;border-left:4px solid #8AA5B5;border-radius:12px}
+.notice-icon{background:#E3EBEF;color:var(--cj-brand)}
+.tabbar{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;padding:7px;background:#EEF1F2;border:1px solid #DCE2E5;border-radius:15px;box-shadow:0 2px 8px rgba(30,55,70,.035)}
+.tab-button{min-height:46px;border:1px solid transparent;border-radius:10px;color:#405260;font-size:13px;transition:all .18s ease}
+.tab-button:hover{background:#fff;border-color:#DCE3E8;color:var(--cj-brand)}
+.tab-number{width:24px;height:24px;flex-basis:24px;border-radius:7px;background:#E1E9EC;color:#38586A}
+.tab-button[aria-selected=true],.tab-button.active{background:var(--tab-color,var(--cj-brand));border-color:var(--tab-color,var(--cj-brand));color:#fff;box-shadow:0 4px 10px color-mix(in srgb,var(--tab-color,var(--cj-brand)) 22%,transparent)}
+.tab-button[aria-selected=true] .tab-number,.tab-button.active .tab-number{background:rgba(255,255,255,.2);color:#fff}
+.tab-button[data-tab="parametros"]{--tab-color:var(--cj-blue)}
+.tab-button[data-tab="moral"]{--tab-color:var(--cj-purple)}
+.tab-button[data-tab="materiais"]{--tab-color:var(--cj-material)}
+.tab-button[data-tab="depositos"]{--tab-color:var(--cj-orange)}
+.tab-button[data-tab="total"]{--tab-color:var(--cj-teal)}
+.tab-button[data-tab="informacoes"]{--tab-color:var(--cj-slate)}
+.tab-button[data-tab="relatorios"]{--tab-color:var(--cj-wine)}
+.panel{border:1px solid var(--cj-line);border-radius:16px;padding:clamp(18px,2.2vw,28px);box-shadow:0 4px 16px rgba(29,57,75,.045);background:var(--cj-surface)}
+.panel h2{color:var(--cj-brand);font-weight:760}
+.section-heading{margin-bottom:20px;padding-bottom:17px;border-bottom:1px solid #E9EEF1}
+.section-heading p{line-height:1.55}
+.section-icon{border-radius:12px;width:42px;height:42px}
+.field{gap:6px;margin-bottom:15px}.field label{color:#354D5E;font-size:12px}
+.field input,.field select,.field textarea{min-height:43px;border-radius:9px;border-color:#CDD8DE;color:#263746;background:#fff}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--focus-color,var(--cj-green));box-shadow:0 0 0 3px color-mix(in srgb,var(--focus-color,var(--cj-green)) 17%,transparent)}
+.btn{border-radius:9px;min-height:41px;background:var(--action-color,var(--cj-green));border-color:var(--action-color,var(--cj-green));box-shadow:0 2px 6px rgba(35,80,70,.12)}
+.btn:hover{background:var(--action-dark,var(--cj-brand-dark));border-color:var(--action-dark,var(--cj-brand-dark));transform:translateY(-1px)}
+.btn.secondary{background:#fff;border-color:#D5DEE3;color:#365064;box-shadow:none}.btn.secondary:hover{background:#F5F8F9;border-color:#B9C9D1;color:var(--cj-brand)}
+.total{border-radius:12px;padding:15px 16px;background:#F5F8F9;border-color:#E0E7EA}
+.total:before{width:4px;background:var(--metric-color,var(--cj-green))}
+.total small{color:#647582}.total strong{font-size:clamp(19px,1.7vw,24px);color:#25485C;font-variant-numeric:tabular-nums}
+.result{border-radius:10px}.result table{font-variant-numeric:tabular-nums}.result th{position:sticky;top:0;z-index:2;background:#EAF0F2;color:#2F4E60;border-bottom:1px solid #D4DFE4}.result td,.result th{padding:10px 11px}.result tbody tr:nth-child(even){background:#FAFBFC}
+.rubric-form,.deposit-form,.interest-period{border-radius:12px}.inline-note{border-radius:10px}
+.report-options{border:1px solid #E0E6E9;border-radius:12px;padding:16px;background:#FAFBFC;gap:12px}
+.editor-shell{border-radius:12px;border-color:#D4DEE3}.editor-toolbar{gap:6px;background:#F2F5F6}.editor-toolbar button,.editor-toolbar select{border-radius:7px;min-height:34px}.report-editor{min-height:340px;line-height:1.65}
+.report-info-reference{border-radius:11px;background:var(--cj-slate-soft);border-color:var(--cj-slate-line)}
+.report-info-reference span{border-radius:7px;padding:7px 10px}
+/* Identidade cromática por etapa */
+.panel[data-tab-content="parametros"]{--module:var(--cj-blue);--module-soft:var(--cj-blue-soft);--module-line:var(--cj-blue-line);--focus-color:var(--cj-blue);--action-color:var(--cj-blue);--action-dark:#285F98;border-top:4px solid var(--cj-blue)}
+.panel[data-tab-content="moral"]{--module:var(--cj-purple);--module-soft:var(--cj-purple-soft);--module-line:var(--cj-purple-line);--focus-color:var(--cj-purple);--action-color:var(--cj-purple);--action-dark:#674B91;border-top:4px solid var(--cj-purple)}
+.panel[data-tab-content="materiais"]{--module:var(--cj-material);--module-soft:var(--cj-material-soft);--module-line:var(--cj-material-line);--focus-color:var(--cj-material);--action-color:var(--cj-material);--action-dark:#28634F;border-top:4px solid var(--cj-material)}
+.panel[data-tab-content="depositos"]{--module:var(--cj-orange);--module-soft:var(--cj-orange-soft);--module-line:var(--cj-orange-line);--focus-color:var(--cj-orange);--action-color:#C7832D;--action-dark:#A96820;border-top:4px solid var(--cj-orange)}
+.panel[data-tab-content="total"]{--module:var(--cj-teal);--module-soft:var(--cj-teal-soft);--module-line:var(--cj-teal-line);--focus-color:var(--cj-teal);--action-color:var(--cj-teal);--action-dark:#105B63;border-top:4px solid var(--cj-teal)}
+.panel[data-tab-content="informacoes"]{--module:var(--cj-slate);--module-soft:var(--cj-slate-soft);--module-line:var(--cj-slate-line);--focus-color:var(--cj-slate);--action-color:var(--cj-slate);--action-dark:#40566B;border-top:4px solid var(--cj-slate)}
+.panel[data-tab-content="relatorios"]{--module:var(--cj-wine);--module-soft:var(--cj-wine-soft);--module-line:var(--cj-wine-line);--focus-color:var(--cj-wine);--action-color:var(--cj-wine);--action-dark:#783747;border-top:4px solid var(--cj-wine)}
+.panel[data-tab-content] .eyebrow.dark{color:var(--module,var(--cj-green))}
+.panel[data-tab-content] .section-icon{background:var(--module-soft);color:var(--module);border-color:var(--module-line)}
+.panel[data-tab-content] .step-chip{background:var(--module)}
+.panel[data-tab-content] .rubric-form,.panel[data-tab-content] .deposit-form,.panel[data-tab-content] .interest-period{background:var(--module-soft);border-color:var(--module-line)}
+.panel[data-tab-content] .form-block-title{border-color:var(--module-line)}
+.panel[data-tab-content] .inline-note{background:var(--module-soft);border-color:var(--module-line)}
+.panel[data-tab-content] .inline-note b{color:var(--module)}
+.panel[data-tab-content] .total{background:linear-gradient(135deg,var(--module-soft),#fff);border-color:var(--module-line)}
+.panel[data-tab-content] .total:before{background:var(--module)}
+.panel[data-tab-content] .total strong{color:color-mix(in srgb,var(--module) 75%,#203746)}
+/* Memórias vinculadas à etapa: preservam a cor do módulo de origem */
+.per-tab-memory[data-memory-content="parametros"]{--module:var(--cj-blue);--module-soft:var(--cj-blue-soft);--module-line:var(--cj-blue-line)}
+.per-tab-memory[data-memory-content="moral"]{--module:var(--cj-purple);--module-soft:var(--cj-purple-soft);--module-line:var(--cj-purple-line)}
+.per-tab-memory[data-memory-content="materiais"]{--module:var(--cj-material);--module-soft:var(--cj-material-soft);--module-line:var(--cj-material-line)}
+.per-tab-memory[data-memory-content="depositos"]{--module:var(--cj-orange);--module-soft:var(--cj-orange-soft);--module-line:var(--cj-orange-line)}
+.per-tab-memory[data-memory-content="total"]{--module:var(--cj-teal);--module-soft:var(--cj-teal-soft);--module-line:var(--cj-teal-line)}
+.per-tab-memory{border-top:3px solid var(--module,var(--cj-green))}
+.per-tab-memory .eyebrow.dark{color:var(--module,var(--cj-green))}
+.per-tab-memory .section-icon{background:var(--module-soft);color:var(--module);border-color:var(--module-line)}
+.per-tab-memory .total{background:linear-gradient(135deg,var(--module-soft),#fff);border-color:var(--module-line)}
+.per-tab-memory .total:before{background:var(--module)}
+/* Totalização: hierarquia visual dos nove indicadores sem alterar seu conteúdo */
+.panel[data-tab-content="total"] .totals .total:nth-child(1),.panel[data-tab-content="total"] .totals .total:nth-child(2),.panel[data-tab-content="total"] .totals .total:nth-child(3){--metric-color:var(--cj-blue)}
+.panel[data-tab-content="total"] .totals .total:nth-child(4),.panel[data-tab-content="total"] .totals .total:nth-child(5){--metric-color:var(--cj-orange)}
+.panel[data-tab-content="total"] .totals .total:nth-child(6){--metric-color:var(--cj-material)}
+.panel[data-tab-content="total"] .totals .total:nth-child(7),.panel[data-tab-content="total"] .totals .total:nth-child(8){--metric-color:var(--cj-slate)}
+.panel[data-tab-content="total"] .totals .total:nth-child(9){--metric-color:var(--cj-teal);background:#EAF6F5;border-color:#BFDAD8;box-shadow:0 4px 12px rgba(22,124,133,.09)}
+.panel[data-tab-content="total"] .totals .total:nth-child(9) strong{font-size:clamp(23px,2.2vw,30px);color:#105B63}
+/* Relatórios preservam a saída monocromática; apenas a interface recebe vinho */
+.panel[data-tab-content="relatorios"] .report-options{background:var(--cj-wine-soft);border-color:var(--cj-wine-line)}
+.panel[data-tab-content="relatorios"] .report-options label{border-radius:9px}
+.panel[data-tab-content="informacoes"] .report-info-reference{background:var(--cj-slate-soft);border-color:var(--cj-slate-line)}
+/* Acessibilidade, foco e responsividade */
+:focus-visible{outline:3px solid rgba(40,84,107,.35);outline-offset:2px}
+@media(max-width:900px){.tabbar{grid-template-columns:repeat(4,minmax(0,1fr))}.totals{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.wrap{padding:14px 10px 32px}.page-intro{align-items:flex-start}.intro-mark{display:none}.tabbar{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}.tab-button{white-space:normal;justify-content:flex-start;padding:9px 8px;min-height:44px;font-size:12px}.panel{padding:16px 13px;border-radius:13px}.totals{grid-template-columns:1fr 1fr;gap:8px}.total{padding:12px}.total strong{font-size:18px}.row{grid-template-columns:1fr}.report-editor{min-height:260px}.result{overscroll-behavior-x:contain}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important;animation:none!important}}
+
+/* v80.24 — densidade compacta das tabelas, preservando o padrão anterior. */
+.result table,
+.summary-table,
+.monthly-audit,
+.audit-detail {
+  line-height: 1.25;
+}
+.result th,
+.result td {
+  padding: 7px 8px;
+  line-height: 1.25;
+  vertical-align: middle;
+}
+.summary-table th {
+  padding: 7px 8px;
+  line-height: 1.25;
+  vertical-align: middle;
+}
+.summary-table td {
+  padding: 6px 8px;
+  line-height: 1.25;
+  vertical-align: middle;
+}
+.summary-table .rubric-band td {
+  padding: 8px 10px;
+}
+.monthly-audit th,
+.monthly-audit td,
+.audit-detail th,
+.audit-detail td {
+  padding: 6px 8px;
+  line-height: 1.25;
+  vertical-align: middle;
+}
+.deposit-final-table th,
+.deposit-final-table td {
+  padding: 6px 8px;
+  line-height: 1.25;
+}
+
+
+/* v80.25 — redução adicional de 20% na altura das linhas em relação à v80.24. */
+.result th,
+.result td {
+  padding: 5.6px 8px; /* 80% de 7px */
+  line-height: 1;      /* 80% de 1.25 */
+}
+.summary-table th {
+  padding: 5.6px 8px;
+  line-height: 1;
+}
+.summary-table td {
+  padding: 4.8px 8px; /* 80% de 6px */
+  line-height: 1;
+}
+.summary-table .rubric-band td {
+  padding: 6.4px 10px; /* 80% de 8px */
+  line-height: 1;
+}
+.monthly-audit th,
+.monthly-audit td,
+.audit-detail th,
+.audit-detail td,
+.deposit-final-table th,
+.deposit-final-table td {
+  padding-top: 4.8px;
+  padding-bottom: 4.8px;
+  line-height: 1;
+}
+.audit-detail {
+  padding-top: 10.4px;
+  padding-bottom: 10.4px;
+}
+
+
+/* v80.27 — a altura natural das linhas da tabela da memória dos depósitos do réu é a referência.
+   As demais tabelas adotam o mesmo padding e line-height; nenhuma tabela recebe altura fixa. */
+.result th,
+.result td,
+.summary-table th,
+.summary-table td,
+.monthly-audit th,
+.monthly-audit td,
+.audit-detail th,
+.audit-detail td,
+.deposit-final-table th,
+.deposit-final-table td {
+  padding-top: 6px !important;
+  padding-bottom: 6px !important;
+  line-height: 1.25 !important;
+  vertical-align: middle;
+}
+.result table tbody tr,
+.summary-table tbody tr,
+.monthly-audit tbody tr,
+.audit-detail table tbody tr,
+.deposit-final-table tbody tr {
+  height: auto !important;
+}
+/* Preserva o espaçamento próprio das linhas explicativas entre depósitos. */
+.deposit-trace-row td {
+  padding: 9px 12px 12px !important;
+  line-height: 1.55 !important;
+}
+
+
+/* v80.28 — a Memória resumida da Totalização acompanha a altura real
+   das linhas da tabela principal da Memória dos depósitos do réu. */
+#results-total .compact-summary > thead > tr > th,
+#results-total .compact-summary > tbody > tr:not(.rubric-months-row):not(.audit-detail-row) > td {
+  padding-top: 6px !important;
+  padding-bottom: 6px !important;
+  line-height: 1.25 !important;
+  vertical-align: middle !important;
+}

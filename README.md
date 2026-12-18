@@ -1,11 +1,11 @@
-ContadJus v80.20 — Modalidades de compensação dos depósitos do autor.
+# ContadJus v80.23 — Redesign UX/UI
 
-Extraia a pasta e abra o sistema pelo servidor local, conforme as instruções anteriores.
+Versão baseada no pacote v80.22, com atualização da camada visual por módulo.
 
-A aba de parâmetros oferece duas modalidades:
-- Abater da condenação inicial, antes dos depósitos do réu; ou
-- Abater do saldo final, após os depósitos do réu.
+## Como iniciar
 
-Em ambas, os depósitos do autor recebem somente correção monetária, sem juros de mora. Consulte CHANGELOG_v80_20.md para regras, validações e limitações conhecidas.
+No Windows, execute `iniciar.bat` ou abra `index.html` em um navegador moderno. Para recursos que exigem servidor local, utilize o iniciador incluído.
 
-A lógica de atualização e juros dos depósitos do réu da v80.16 foi preservada.
+## Escopo desta versão
+
+Redesign de interface, identidade cromática por etapa, padronização de componentes e responsividade. As regras e o motor de cálculo foram preservados.
