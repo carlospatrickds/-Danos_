@@ -178,56 +178,71 @@ function updateDefendantDeposits(defendantDeposits,base,series,rubrics,settings,
  const ordered=[...(defendantDeposits||[])].sort((a,b)=>month(a.date).localeCompare(month(b.date)));
  if(!ordered.length)return {rows:[],balance:0,excess:0,initial:0};
  const first=month(ordered[0].date);
- // A condenação inicial é apurada até a competência imediatamente anterior
- // ao primeiro depósito. Para preservar a regra da competência final neutra,
- // a competência do primeiro depósito é usada como mês terminal (fator 1,0000),
- // permitindo que o mês anterior receba correção e juros normalmente.
+ // A condenação inicial é apurada até a competência imediatamente anterior ao primeiro depósito.
  const initialBase=nextMonth(first)+'-01';
  const initialSettings={...settings,allowTruncatedPeriods:true};
  const initialRows=rubrics.map(r=>calc({...r,correctionEndDate:first,interestEndDate:first},initialBase,series,initialSettings));
  const initialGross=money(initialRows.reduce((a,r)=>a+r.total,0));
  const fees=money(settings.feesEnabled?initialGross*(Number(feesPercent)||0)/100:0);
  let balance=money(initialGross+fees), excess=0, cursor=first, rows=[];
- const reference=rubrics.find(r=>Array.isArray(r.correctionPeriods)&&r.correctionPeriods.length);
- const periods=reference?[...reference.correctionPeriods].sort((a,b)=>a.start.localeCompare(b.start)):[];
+ const materialRubrics=rubrics.filter(r=>["material","material2"].includes(String(r.kind||"").toLowerCase()));
+ const correctionRubric=materialRubrics.find(r=>Array.isArray(r.correctionPeriods)&&r.correctionPeriods.length)||rubrics.find(r=>Array.isArray(r.correctionPeriods)&&r.correctionPeriods.length)||rubrics[0]||{};
+ const interestRubric=materialRubrics.find(r=>Array.isArray(r.interestPeriods)&&r.interestPeriods.length)||materialRubrics.find(r=>r.interest&&r.interest!=="NONE")||rubrics.find(r=>Array.isArray(r.interestPeriods)&&r.interestPeriods.length)||rubrics.find(r=>r.interest&&r.interest!=="NONE")||rubrics[0]||{};
+ const correctionPeriods=Array.isArray(correctionRubric.correctionPeriods)&&correctionRubric.correctionPeriods.length?[...correctionRubric.correctionPeriods].sort((a,b)=>a.start.localeCompare(b.start)):[];
+ const interestPeriods=Array.isArray(interestRubric.interestPeriods)&&interestRubric.interestPeriods.length?[...interestRubric.interestPeriods].sort((a,b)=>a.start.localeCompare(b.start)):[];
+ const lastCorrectionPeriod=correctionPeriods[correctionPeriods.length-1];
+ const lastInterestPeriod=interestPeriods[interestPeriods.length-1];
  function update(amount,start,end){
-  const opening=money(amount);let factor=1,trace=[];
-  if(!start||!end||start>end)return {value:opening,factor,trace};
-  const orderedMonths=months(start,end);
-  const orderedPeriods=[...periods].sort((a,b)=>a.start.localeCompare(b.start));
-  const lastPeriod=orderedPeriods[orderedPeriods.length-1];
-  for(const m of orderedMonths){
-   // Reaproveita o encadeamento de correção configurado nas rubricas materiais.
-   // O termo final da rubrica limita a apuração original, mas não pode truncar
-   // a atualização do saldo entre depósitos. Se o intervalo avançar além do
-   // último período cadastrado, prolonga-se o último critério de correção.
-   let period=orderedPeriods.find(p=>m>=p.start&&m<=(p.end||end));
-   if(!period&&lastPeriod&&m>String(lastPeriod.end||lastPeriod.start)) period=lastPeriod;
-   if(!period||period.type==="NONE")continue;
-   const type=period.type;let f;
-   if(type==="SELIC_PERCENT"){const v=factorFor(series,type,m);f=1+v/100;}
-   else if(type==="SELIC"||type==="SELIC_FACTOR"){f=factorFor(series,"SELIC_FACTOR",m);}
-   else if(type==="TAXA_LEGAL"||type==="TAXA_LEGAL_PREVIDENCIARIA"){const v=factorFor(series,type,m);f=1+v/100;}
-   else{f=factorFor(series,type,m);}
-   factor*=f;trace.push({month:m,type,factor:f,accumulated:factor});
+  const opening=money(amount);let factor=1,trace=[],interestPct=0;
+  if(!start||!end||start>end)return {value:opening,corrected:opening,factor,correctionValue:0,interestPct:0,interestAmount:0,trace};
+  for(const m of months(start,end)){
+   let cp=correctionPeriods.find(p=>m>=p.start&&m<=(p.end||end));
+   if(!cp&&lastCorrectionPeriod&&m>String(lastCorrectionPeriod.end||lastCorrectionPeriod.start))cp=lastCorrectionPeriod;
+   let ip=interestPeriods.find(p=>m>=p.start&&m<=(p.end||end));
+   if(!ip&&lastInterestPeriod&&m>String(lastInterestPeriod.end||lastInterestPeriod.start))ip=lastInterestPeriod;
+   const interestType=ip?.type||(interestPeriods.length?"NONE":(interestRubric.interest||"NONE"));
+   const selicInterest=["SELIC","SELIC_FACTOR","SELIC_PERCENT"].includes(interestType);
+   if(cp&&cp.type!=="NONE"&&!selicInterest){
+    let f;
+    if(cp.type==="SELIC_PERCENT"){const v=factorFor(series,cp.type,m);f=1+v/100;}
+    else if(cp.type==="SELIC"||cp.type==="SELIC_FACTOR")f=factorFor(series,"SELIC_FACTOR",m);
+    else if(cp.type==="TAXA_LEGAL"||cp.type==="TAXA_LEGAL_PREVIDENCIARIA"){const v=factorFor(series,cp.type,m);f=1+v/100;}
+    else f=factorFor(series,cp.type,m);
+    factor*=f;trace.push({month:m,category:"correction",type:cp.type,factor:f,accumulated:factor,nominalPct:(f-1)*100});
+   }
+   if(interestType&&interestType!=="NONE"){
+    let pct=0;
+    if(interestType==="FIX05")pct=0.5;
+    else if(interestType==="FIX1")pct=1;
+    else if(interestType==="SELIC_FACTOR"||interestType==="SELIC")pct=(factorFor(series,"SELIC_FACTOR",m)-1)*100;
+    else if(interestType==="SELIC_PERCENT"||interestType==="TAXA_LEGAL"||interestType==="TAXA_LEGAL_PREVIDENCIARIA")pct=factorFor(series,interestType,m);
+    else pct=factorFor(series,interestType,m);
+    interestPct+=pct;
+    trace.push({month:m,category:"interest",type:interestType,nominalPct:pct,accumulatedPct:interestPct});
+   }
   }
-  // Como nos danos materiais, os fatores mensais são acumulados por competência
-  // e o fator acumulado é aplicado uma única vez ao saldo de abertura.
-  return {value:money(opening*factor),factor,trace};
+  // A correção é aplicada primeiro; os juros simples acumulados incidem sobre o valor corrigido,
+  // reproduzindo a metodologia utilizada nas rubricas de danos materiais.
+  const corrected=money(opening*factor);
+  const interestAmount=money(corrected*(interestPct/100));
+  const value=money(corrected+interestAmount);
+  return {opening,value,corrected,factor,correctionValue:money(corrected-opening),interestPct,interestAmount,trace};
  }
  ordered.forEach((d,i)=>{
   const comp=month(d.date);if(!/^\d{4}-\d{2}$/.test(comp))throw Error("Data inválida em depósito do réu.");
   const before=previousMonth(comp);
-  if(i===0){const paid=money(Number(d.amount)||0);const applied=Math.min(balance,paid);balance=money(balance-applied);excess=money(excess+paid-applied);rows.push({date:d.date,competence:comp,before,opening:initialGross+fees,deposit:paid,applied,closing:balance,excess:money(paid-applied),factor:1,trace:[],party:d.party||"",documentId:d.documentId||"",note:d.note||""});}
-  else {
+  if(i===0){
+   const paid=money(Number(d.amount)||0),applied=Math.min(balance,paid);balance=money(balance-applied);excess=money(excess+paid-applied);
+   rows.push({date:d.date,competence:comp,before,opening:initialGross+fees,corrected:initialGross+fees,correctionValue:0,deposit:paid,applied,closing:balance,excess:money(paid-applied),factor:1,interestPct:0,interestAmount:0,updated:initialGross+fees,trace:[],party:d.party||"",documentId:d.documentId||"",note:d.note||""});
+  } else {
    const upd=update(balance,cursor,before);balance=upd.value;
    const paid=money(Number(d.amount)||0),applied=Math.min(balance,paid);balance=money(balance-applied);excess=money(excess+paid-applied);
-   rows.push({date:d.date,competence:comp,before,opening:upd.value,deposit:paid,applied,closing:balance,excess:money(paid-applied),factor:upd.factor,trace:upd.trace,party:d.party||"",documentId:d.documentId||"",note:d.note||""});
+   rows.push({date:d.date,competence:comp,before,opening:upd.opening,corrected:upd.corrected,correctionValue:upd.correctionValue,deposit:paid,applied,closing:balance,excess:money(paid-applied),factor:upd.factor,interestPct:upd.interestPct,interestAmount:upd.interestAmount,updated:upd.value,trace:upd.trace,party:d.party||"",documentId:d.documentId||"",note:d.note||""});
   }
   cursor=comp;
  });
- const end=previousMonth(month(base));const finalOpening=balance;const finalUpdate=update(balance,cursor,end);balance=finalUpdate.value;
- return {rows,balance:money(balance),excess:money(excess),initial:money(initialGross+fees),finalOpening:money(finalOpening),finalEnd:end,finalFactor:finalUpdate.factor,finalTrace:finalUpdate.trace};
+ const end=previousMonth(month(base)),finalOpening=balance,finalUpdate=update(balance,cursor,end);balance=finalUpdate.value;
+ return {rows,balance:money(balance),excess:money(excess),initial:money(initialGross+fees),finalOpening:money(finalOpening),finalEnd:end,finalFactor:finalUpdate.factor,finalCorrectionValue:finalUpdate.correctionValue,finalCorrected:finalUpdate.corrected,finalInterestPct:finalUpdate.interestPct,finalInterestAmount:finalUpdate.interestAmount,finalUpdated:finalUpdate.value,finalTrace:finalUpdate.trace};
 }
 function calculate(rubrics,base,series,deposits,settings={}){const rows=rubrics.map(r=>calc(r,base,series,settings));const gross=money(rows.reduce((a,r)=>a+r.total,0));const depositDetails=updateAuthorDeposits(deposits,base,series,rubrics);const depOriginal=money(depositDetails.reduce((a,d)=>a+d.original,0));const depUpdated=money(depositDetails.reduce((a,d)=>a+d.updated,0));const compensate=!!settings.compensateAuthorDeposits;const defendant=updateDefendantDeposits(settings.defendantDeposits,base,series,rubrics,settings,settings.feesPercent);const feesAmount=money(settings.feesEnabled?gross*(Number(settings.feesPercent)||0)/100:0);const netBeforeDefendant=money(gross+feesAmount-(compensate?depUpdated:0));return {baseDate:base,rows,gross,feesAmount,deposits:depOriginal,depositsUpdated:depUpdated,depositDetails,compensatedDeposits:compensate?depUpdated:0,net:money(netBeforeDefendant-(defendant.rows.length?defendant.balance:0)),defendant,settings};}
 g.LiquidacaoEngine={calculate,months,money};
