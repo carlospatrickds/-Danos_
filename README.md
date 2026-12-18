@@ -1,4 +1,2 @@
-ContadJus v80.11
-
-Correção da persistência JSON dos campos Data do principal, início/fim dos períodos de juros e Juros aplicáveis no formulário de dano moral.
-Base: v80.10.
+ContadJus v80.14 — Invalidação de memória após alteração dos formulários.
+Extraia a pasta e abra index.html em servidor local, conforme instruções anteriores.

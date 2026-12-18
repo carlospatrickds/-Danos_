@@ -44,8 +44,8 @@
 <div class="grid">
 <section class="panel parameters-panel" data-tab-content="parametros">
 <div class="scenario-tools subpanel">
-  <div class="scenario-copy"><h3>Gerenciamento de cenários</h3><p class="muted">Salve ou carregue os parâmetros, rubricas, períodos e depósitos em arquivo .dnmcalc. Os resultados serão recalculados ao carregar.</p><small class="muted" id="scenarioStatus" aria-live="polite">Formato de cenário .dnmcalc v1 (compatível com arquivos .json anteriores).</small></div>
-  <div class="actions scenario-actions"><button type="button" class="btn" id="saveScenario">Exportar cenário (.dnmcalc)</button><button type="button" class="btn secondary" id="loadScenario">Carregar cenário</button><button type="button" class="btn danger" id="clearScenario">Limpar cenário</button><input type="file" id="scenarioFile" accept=".dnmcalc,.json,application/json" hidden></div>
+  <div class="scenario-copy"><h3>Gerenciamento de cenários</h3><p class="muted">Salve ou carregue os parâmetros, rubricas, períodos e depósitos em arquivo .dmmcalc. Os resultados serão recalculados ao carregar.</p><small class="muted" id="scenarioStatus" aria-live="polite">Formato de cenário .dmmcalc v1 (compatível com arquivos .json anteriores).</small></div>
+  <div class="actions scenario-actions"><button type="button" class="btn" id="saveScenario">Exportar cenário (.dmmcalc)</button><button type="button" class="btn secondary" id="loadScenario">Carregar cenário</button><button type="button" class="btn danger" id="clearScenario">Limpar cenário</button><input type="file" id="scenarioFile" accept=".dmmcalc,.json,application/json" hidden></div>
 </div>
 <div class="section-heading"><div><div class="eyebrow dark">ETAPA 01</div><h2>Identificação do processo</h2><p>Informe os dados essenciais e configure os critérios gerais da liquidação.</p></div><span class="section-icon">⌕</span></div>
 <div class="parameter-block identity-block">
@@ -170,7 +170,7 @@
 <section class="panel" data-tab-content="total"><div class="section-heading"><div><div class="eyebrow dark">ETAPA 05</div><h2>Bases e totalização</h2><p>Gerencie a base de índices e exporte os dados do cálculo para conferência.</p></div><span class="section-icon">Σ</span></div>
 <p class="muted">A base extraída do ZIP ContadJus foi carregada automaticamente. Percentuais mensais podem ser zero; fator de correção deve ser positivo. Você ainda pode importar um JSON para substituir/complementar as séries. Valores sem validação oficial integral ficam identificados como base interna.</p>
 <pre style="white-space:pre-wrap;background:#f3f6f8;padding:10px;border-radius:6px">{"series":{"IPCAE":{"2024-01":0.0038},"SELIC":{"2024-01":1.0097},"TAXA_LEGAL":{"2024-08":0.605306}}}</pre>
-<div class="actions"><input type="file" id="importFile" accept=".dnmcalc,.json,application/json"><button class="btn secondary" id="export">Exportar cálculo (JSON)</button></div>
+<div class="actions"><input type="file" id="importFile" accept=".dmmcalc,.json,application/json"><button class="btn secondary" id="export">Exportar cálculo (JSON)</button></div>
 <p id="dataStatus" class="muted">Carregando base interna do ContadJus...</p>
 </section><section class="panel memory-panel per-tab-memory" data-memory-content="total" style="margin-top:20px">
  <div class="section-heading"><div><div class="eyebrow dark">RESULTADO DA ABA</div><h2>Memória de cálculo — Totalização</h2><p>Memória independente dos dados cadastrados nesta etapa.</p></div><span class="section-icon">▦</span></div>

@@ -527,7 +527,7 @@ function restoreScenarioFormState(state){
   interestRows.forEach((item,index)=>{const row=rows[index];if(!row)return;const start=row.querySelector(".interest-start"),end=row.querySelector(".interest-end"),type=row.querySelector(".interest-type");if(start)start.value=item.start||"";if(end)end.value=item.end||"";if(type&&item.type)type.value=item.type;});
  }
 }
-function saveScenario(){const payload=scenarioPayload();const name=($("caseName").value||"Cenario").trim().replace(/[^a-z0-9_-]+/gi,"_");download(new Blob([JSON.stringify(payload,null,2)],{type:"application/json"}),`ContadJus_${name}.dnmcalc`);$("scenarioStatus").textContent="Arquivo .dnmcalc exportado. Resultados de cálculo não foram incluídos.";}
+function saveScenario(){const payload=scenarioPayload();const name=($("caseName").value||"Cenario").trim().replace(/[^a-z0-9_-]+/gi,"_");download(new Blob([JSON.stringify(payload,null,2)],{type:"application/json"}),`ContadJus_${name}.dmmcalc`);$("scenarioStatus").textContent="Arquivo .dmmcalc exportado. Resultados de cálculo não foram incluídos.";}
 function loadScenarioObject(j){
  // Aceita o formato oficial de cenário e também o JSON legado gerado por
  // "Exportar cálculo (JSON)". Ambos precisam restaurar os depósitos.
@@ -629,6 +629,41 @@ function syncParameterControls(){
  if(!moral&&document.querySelector('[data-tab].active')?.dataset.tab==="moral")document.querySelector('[data-tab="parametros"]').click();
  if(!material&&document.querySelector('[data-tab].active')?.dataset.tab==="materiais")document.querySelector('[data-tab="parametros"]').click();
 }
+// Invalida memórias já calculadas quando os parâmetros do formulário são alterados.
+// A memória é um retrato dos dados usados na inclusão da rubrica; não deve permanecer
+// visível como se refletisse alterações posteriores feitas no formulário.
+function invalidateRubricMemoryForForm(formKind){
+ const isMaterial=r=>["material","material2"].includes(r.kind);
+ const affected=rubrics.filter(r=>formKind==="materiais"?isMaterial(r):!isMaterial(r));
+ if(!affected.length)return;
+ rubrics=rubrics.filter(r=>formKind==="materiais"?!isMaterial(r):isMaterial(r));
+ run();
+ const status=$("scenarioStatus");
+ if(status)status.textContent=formKind==="materiais"
+  ?"Parâmetros dos danos materiais alterados. A memória anterior foi limpa; adicione novamente as rubricas para recalcular."
+  :"Parâmetros do dano moral alterados. A memória anterior foi limpa; adicione novamente a rubrica para recalcular.";
+}
+function installMemoryInvalidation(){
+ const forms=[
+  {selector:'[data-tab-content="moral"]',kind:"moral"},
+  {selector:'[data-tab-content="materiais"]',kind:"materiais"}
+ ];
+ for(const item of forms){
+  const panel=document.querySelector(item.selector);
+  if(!panel)continue;
+  const invalidate=e=>{
+   const target=e.target;
+   if(!(target instanceof HTMLInputElement||target instanceof HTMLSelectElement||target instanceof HTMLTextAreaElement))return;
+   if(target.closest("[data-memory-content]"))return;
+   if(target.type==="button"||target.type==="submit"||target.type==="hidden")return;
+   invalidateRubricMemoryForForm(item.kind);
+  };
+  panel.addEventListener("input",invalidate);
+  panel.addEventListener("change",invalidate);
+ }
+}
+installMemoryInvalidation();
+
 function updateCaseDescription(){
  const moral=$("includeMoral").checked,material=$("includeMaterial").checked;
  const value=moral&&material?"Danos materiais e morais":moral?"Danos morais":material?"Danos materiais":"";
