@@ -55,7 +55,11 @@ function calc(r,base,series,settings){
   const parcelStart=month(r.principalDate||r.correctionDate);
   const selectedPeriod=interestPeriods?interestPeriods.find(p=>m>=p.start&&m<=(p.end||month(intEnd))):null;
   const monthInterest=selectedPeriod?selectedPeriod.type:preInterest;
-  const intActive=interestPeriods?!!selectedPeriod&&m>=parcelStart:(m>=month(r.interestDate)&&m<=month(intEnd)&&m>=parcelStart);
+  // No dano moral, o usuário pode optar por iniciar os juros no começo do
+  // período de juros, independentemente da data principal. O padrão mantém
+  // a regra histórica: juros somente a partir da competência da parcela.
+  const interestFromPeriod = r.interestStartMode === "period";
+  const intActive=interestPeriods?!!selectedPeriod&&(interestFromPeriod||m>=parcelStart):(m>=month(r.interestDate)&&m<=month(intEnd)&&(interestFromPeriod||m>=parcelStart));
   // A competência final é o mês da atualização/pagamento em dia:
   // não recebe fator de correção nem juros de mora. Mantemos lançamentos
   // neutros na trilha para que a memória mostre 1,00000000 e 0,0000%.

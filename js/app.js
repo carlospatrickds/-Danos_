@@ -338,6 +338,7 @@ $("addSingle").onclick=async()=>{try{
    interestDate:periods[0].start+"-01",
    interestEndDate:periods[periods.length-1].end?periods[periods.length-1].end+"-01":"",
    interestPeriods:periods,
+   interestStartMode:kind==="moral"?(document.querySelector('input[name="moralInterestStartMode"]:checked')?.value||"parcel"):"parcel",
    correction:correctionType,
    correctionPeriods,
    interest:periods[0].type,
@@ -456,24 +457,109 @@ $("importFile").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{co
 
 const scenarioVersion=1;
 function sanitizeReportScenarioHtml(html){const t=document.createElement("template");t.innerHTML=String(html||"");const allowed=new Set(["P","BR","B","STRONG","I","EM","U","H1","H2","H3","UL","OL","LI","BLOCKQUOTE","HR","TABLE","THEAD","TBODY","TR","TH","TD","DIV","FONT"]);const walk=n=>[...n.childNodes].forEach(c=>{if(c.nodeType===1){if(!allowed.has(c.tagName)){c.replaceWith(document.createTextNode(c.textContent||""));return;}[...c.attributes].forEach(a=>{if(c.tagName==="FONT"&&a.name==="size"&&/^[1-7]$/.test(a.value))return;if(a.name==="style"&&/^text-align:\s*(left|center|right|justify);?$/i.test(a.value))return;c.removeAttribute(a.name);});walk(c);}else if(c.nodeType!==3)c.remove();});walk(t.content);return t.innerHTML;}
+function capturePeriodRows(containerId,rowClass){
+ const box=$(containerId);if(!box)return [];
+ return [...box.querySelectorAll("."+rowClass)].map(row=>({
+  start:row.querySelector(".correction-start,.interest-start")?.value||"",
+  end:row.querySelector(".correction-end,.interest-end")?.value||"",
+  type:row.querySelector(".correction-type,.interest-type")?.value||""
+ }));
+}
+function scenarioFormState(){
+ const ids=["amount","principalDate","correctionDate","correctionEndDate","bulkValues","bulkCorrectionType","bulkCorrectionEndDate"];
+ const scalars={};ids.forEach(id=>{const el=$(id);if(el)scalars[id]=el.value;});
+ const radio=document.querySelector('input[name="moralInterestStartMode"]:checked');
+ const singleInterestPeriods=capturePeriodRows("singleInterestPeriods","interest-period");
+ return {scalars,moralInterestStartMode:radio?.value||"parcel",
+  // Snapshot explícito dos campos críticos do formulário de dano moral.
+  // Mantido separado de rubrics para que o formulário continue editável após reabrir o cenário.
+  moralForm:{principalDate:$("principalDate")?.value||"",interestStartMode:radio?.value||"parcel",interestPeriods:singleInterestPeriods},
+  singleCorrectionPeriods:capturePeriodRows("singleCorrectionPeriods","correction-period"),
+  singleInterestPeriods,
+  bulkCorrectionPeriods:capturePeriodRows("bulkCorrectionPeriods","correction-period"),
+  bulkInterestPeriods:capturePeriodRows("bulkInterestPeriods","interest-period")};
+}
 function scenarioPayload(){
  const fields={};
  document.querySelectorAll("#parametros input[id],#parametros select[id],#parametros textarea[id], [data-tab-content=parametros] input[id], [data-tab-content=parametros] select[id], [data-tab-content=parametros] textarea[id]").forEach(el=>{if(el.type==="file"||el.type==="button")return;fields[el.id]={value:el.type==="checkbox"?el.checked:el.value,type:el.type};});
  document.querySelectorAll('input[type=radio][name]').forEach(el=>{if(el.checked)fields["radio:"+el.name]={value:el.value,type:"radio"};});
- return {format:"ContadJusScenario",formatVersion:scenarioVersion,savedAt:new Date().toISOString(),fields,rubrics:JSON.parse(JSON.stringify(rubrics)),authorDeposits:JSON.parse(JSON.stringify(deposits)),defendantDeposits:JSON.parse(JSON.stringify(defendantDeposits)),reportText:sanitizeReportScenarioHtml(document.getElementById("reportEditor")?.innerHTML||"")};
+ return {format:"ContadJusScenario",formatVersion:scenarioVersion,savedAt:new Date().toISOString(),fields,formState:scenarioFormState(),rubrics:JSON.parse(JSON.stringify(rubrics)),authorDeposits:JSON.parse(JSON.stringify(deposits)),deposits:JSON.parse(JSON.stringify(deposits)),defendantDeposits:JSON.parse(JSON.stringify(defendantDeposits)),reportText:sanitizeReportScenarioHtml(document.getElementById("reportEditor")?.innerHTML||"")};
 }
-function saveScenario(){const payload=scenarioPayload();const name=($("caseName").value||"Cenario").trim().replace(/[^a-z0-9_-]+/gi,"_");download(new Blob([JSON.stringify(payload,null,2)],{type:"application/json"}),`ContadJus_${name}.json`);$("scenarioStatus").textContent="Cenário exportado. Resultados de cálculo não foram incluídos.";}
-function loadScenarioObject(j){if(j.format!=="ContadJusScenario"||j.formatVersion!==scenarioVersion)throw Error("Formato de cenário incompatível. Esperado ContadJusScenario v1.");if(!j.fields||!Array.isArray(j.rubrics)||!Array.isArray(j.authorDeposits)||!Array.isArray(j.defendantDeposits))throw Error("Arquivo incompleto ou inválido.");
- Object.entries(j.fields).forEach(([key,obj])=>{if(key.startsWith("radio:")){const el=document.querySelector(`input[type=radio][name="${key.slice(6)}"][value="${CSS.escape(String(obj.value))}"]`);if(el)el.checked=true;return;}const el=$(key);if(!el)return;if(el.type==="checkbox")el.checked=!!obj.value;else if(el.type!=="file")el.value=obj.value??"";});
- rubrics=JSON.parse(JSON.stringify(j.rubrics));deposits=JSON.parse(JSON.stringify(j.authorDeposits));defendantDeposits=JSON.parse(JSON.stringify(j.defendantDeposits));
+function restorePeriodRows(containerId,rowClass,rows,kind){
+ const box=$(containerId);if(!box||!Array.isArray(rows)||!rows.length)return;
+ let current=[...box.querySelectorAll("."+rowClass)];
+ if(containerId==="bulkCorrectionPeriods"){
+  current.forEach(row=>row.remove());
+  rows.forEach((item,index)=>{
+   addMaterialPriorPeriod();
+   const row=box.querySelectorAll(".correction-period")[index];
+   if(row){row.querySelector(".correction-end").value=item.end||"";row.querySelector(".correction-type").value=item.type||"IPCAE";}
+  });
+  updateMaterialCorrectionStarts();return;
+ }
+ if(!current.length)return;
+ while(current.length>rows.length){current.pop().remove();}
+ while(current.length<rows.length){
+  const clone=current[0].cloneNode(true);const action=clone.querySelector(".add-correction-period,.add-interest-period");
+  if(action)action.outerHTML=`<button type="button" class="btn secondary ${kind==="correction"?"remove-correction-period":"remove-interest-period"}" title="Excluir período">×</button>`;
+  box.appendChild(clone);current=[...box.querySelectorAll("."+rowClass)];
+ }
+ current.forEach((row,index)=>{const item=rows[index]||{};const start=row.querySelector(".correction-start,.interest-start"),end=row.querySelector(".correction-end,.interest-end"),type=row.querySelector(".correction-type,.interest-type");if(start)start.value=item.start||"";if(end)end.value=item.end||"";if(type)type.value=item.type||type.value;});
+}
+function restoreScenarioFormState(state){
+ if(!state||typeof state!=="object")return;
+ Object.entries(state.scalars||{}).forEach(([id,value])=>{if($(id))$(id).value=value??"";});
+ const moral=state.moralForm||{};
+ // Restaura explicitamente a data principal e o encadeamento de juros do dano moral.
+ const principalDate=moral.principalDate??state.scalars?.principalDate;
+ if(principalDate!=null&&$("principalDate"))$("principalDate").value=principalDate;
+ const modeValue=moral.interestStartMode||state.moralInterestStartMode||"parcel";
+ const mode=document.querySelector(`input[name="moralInterestStartMode"][value="${modeValue}"]`);if(mode)mode.checked=true;
+ restorePeriodRows("singleCorrectionPeriods","correction-period",state.singleCorrectionPeriods,"correction");
+ const interestRows=Array.isArray(moral.interestPeriods)?moral.interestPeriods:state.singleInterestPeriods;
+ restorePeriodRows("singleInterestPeriods","interest-period",interestRows,"interest");
+ restorePeriodRows("bulkCorrectionPeriods","correction-period",state.bulkCorrectionPeriods,"correction");
+ restorePeriodRows("bulkInterestPeriods","interest-period",state.bulkInterestPeriods,"interest");
+ // Reaplica os valores após reconstruir as linhas para evitar que a inicialização
+ // dos controles substitua o tipo de juros escolhido no JSON.
+ if(Array.isArray(interestRows)){
+  const rows=[...document.querySelectorAll("#singleInterestPeriods .interest-period")];
+  interestRows.forEach((item,index)=>{const row=rows[index];if(!row)return;const start=row.querySelector(".interest-start"),end=row.querySelector(".interest-end"),type=row.querySelector(".interest-type");if(start)start.value=item.start||"";if(end)end.value=item.end||"";if(type&&item.type)type.value=item.type;});
+ }
+}
+function saveScenario(){const payload=scenarioPayload();const name=($("caseName").value||"Cenario").trim().replace(/[^a-z0-9_-]+/gi,"_");download(new Blob([JSON.stringify(payload,null,2)],{type:"application/json"}),`ContadJus_${name}.dnmcalc`);$("scenarioStatus").textContent="Arquivo .dnmcalc exportado. Resultados de cálculo não foram incluídos.";}
+function loadScenarioObject(j){
+ // Aceita o formato oficial de cenário e também o JSON legado gerado por
+ // "Exportar cálculo (JSON)". Ambos precisam restaurar os depósitos.
+ const isScenario=j?.format==="ContadJusScenario"&&j?.formatVersion===scenarioVersion;
+ const isLegacy=!!j&&typeof j==="object"&&Array.isArray(j.rubrics)&&
+   (Array.isArray(j.defendantDeposits)||Array.isArray(j.deposits)||Array.isArray(j.authorDeposits));
+ if(!isScenario&&!isLegacy)throw Error("Formato de JSON incompatível ou incompleto.");
+ const fields=isScenario?(j.fields||{}):{};
+ if(isScenario&&(!Array.isArray(j.rubrics)||!Array.isArray(j.authorDeposits)||!Array.isArray(j.defendantDeposits)))throw Error("Arquivo de cenário incompleto: confira rubricas e depósitos.");
+ // Restaura os campos do cenário oficial e os parâmetros dos formulários de rubricas.
+ Object.entries(fields).forEach(([key,obj])=>{if(key.startsWith("radio:")){const el=document.querySelector(`input[type=radio][name="${key.slice(6)}"][value="${CSS.escape(String(obj.value))}"]`);if(el)el.checked=true;return;}const el=$(key);if(!el)return;if(el.type==="checkbox")el.checked=!!obj.value;else if(el.type!=="file")el.value=obj.value??"";});
+ if(isScenario)restoreScenarioFormState(j.formState);
+ // Compatibilidade com o JSON de cálculo antigo, cujos campos ficam na raiz.
+ if(isLegacy){
+  ["caseName","processNumber","claimantName","defendants","debtorNature","debtorBasis","legalBasis","profile","baseDate"].forEach(k=>{if($(k)&&j[k]!=null)$(k).value=j[k];});
+  const st=j.settings||{};
+  if($("includeMoral")&&st.includeMoral!=null)$("includeMoral").checked=!!st.includeMoral;
+  if($("includeMaterial")&&st.includeMaterial!=null)$("includeMaterial").checked=!!st.includeMaterial;
+  if(st.feesEnabled!=null){const r=document.querySelector(`input[name="hasFees"][value="${st.feesEnabled?"yes":"no"}"]`);if(r)r.checked=true;}
+  if($("feesDocumentId"))$("feesDocumentId").value=st.feesDocumentId||"";
+  if($("feesPercent"))$("feesPercent").value=st.feesPercent??"";
+  if(st.authorDepositCompensation!=null){const r=document.querySelector(`input[name="hasAuthorDeposit"][value="${(j.deposits||j.authorDeposits||[]).length?"yes":"no"}"]`);if(r)r.checked=true;const c=document.querySelector(`input[name="compensateAuthorDeposit"][value="${st.authorDepositCompensation?"yes":"no"}"]`);if(c)c.checked=true;}
+  if($("compensationDocumentId"))$("compensationDocumentId").value=st.compensationDocumentId||"";
+ }
+ rubrics=JSON.parse(JSON.stringify(j.rubrics||[]));
+ deposits=JSON.parse(JSON.stringify(j.authorDeposits||j.deposits||[]));
+ defendantDeposits=JSON.parse(JSON.stringify(j.defendantDeposits||[]));
  const reportEditor=document.getElementById("reportEditor");if(reportEditor)reportEditor.innerHTML=sanitizeReportScenarioHtml(typeof j.reportText==="string"?j.reportText:"");
- // O estado de desbloqueio é transitório e não deve vazar do cenário anterior.
- // Reaplica o marco do depósito mais antigo também após a restauração do JSON.
  manuallyUnlockedDateFields.clear();
  renderDeposits();renderDefendantDeposits();syncParameterControls();syncDefendantDepositFields();syncDefendantPartyOptions();
- applyDefendantDepositDateLock();
- run();
- $("scenarioStatus").textContent=`Cenário carregado: ${rubrics.length} rubrica(s), ${deposits.length} depósito(s) do autor e ${defendantDeposits.length} depósito(s) do réu. Memórias recalculadas.`;
+ applyDefendantDepositDateLock();run();
+ $("scenarioStatus").textContent=`JSON carregado: ${rubrics.length} rubrica(s), ${deposits.length} depósito(s) do autor e ${defendantDeposits.length} depósito(s) do réu. Memórias recalculadas.`;
 }
 $("saveScenario")?.addEventListener("click",saveScenario);
 $("loadScenario")?.addEventListener("click",()=>{if((rubrics.length||deposits.length||defendantDeposits.length)&&!confirm("Carregar o cenário substituirá os dados atualmente preenchidos. Continuar?"))return;$("scenarioFile").click();});

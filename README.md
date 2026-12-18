@@ -1,5 +1,4 @@
-# ContadJus v79.7
+ContadJus v80.11
 
-Abra `index.html` diretamente ou utilize `iniciar.bat` para iniciar o ambiente local.
-
-Nesta versão, a aba **06 — Informações** antecede **07 — Relatórios**. A inclusão do texto complementar no PDF é opcional e, quando habilitada, começa em página independente com cabeçalho institucional próprio.
+Correção da persistência JSON dos campos Data do principal, início/fim dos períodos de juros e Juros aplicáveis no formulário de dano moral.
+Base: v80.10.
