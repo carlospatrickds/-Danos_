@@ -1,7 +1,15 @@
-# ContadJus v80.18 — Percentuais na memória dos depósitos do réu
+# ContadJus v80.18 — Separação de rubrica e competência no PDF
 
-- A tabela de depósitos do réu agora apresenta, separadamente, os percentuais acumulados de correção monetária e de juros de mora, além dos respectivos valores em reais.
-- O percentual de correção é calculado sobre o saldo de abertura do intervalo.
-- O percentual efetivo de juros de mora é calculado sobre o saldo já corrigido, preservando a separação entre correção e juros.
-- A mesma discriminação percentual foi incluída no demonstrativo do saldo após o último depósito.
-- Mantida a competência do depósito como marco neutro e a atualização do saldo até a competência imediatamente anterior ao depósito seguinte/data-base.
+## Correção
+- Corrigida a apresentação da primeira coluna das memórias resumidas no relatório PDF.
+- O nome da rubrica (ex.: **Dano material**) passa a ocupar uma linha própria.
+- A competência (ex.: **08/2017**) passa a ser exibida abaixo, em bloco separado, evitando a concatenação visual `Dano material08/2017`.
+
+## Escopo
+- Alteração restrita ao CSS do relatório institucional gerado para impressão/PDF.
+- Não altera cálculos, dados, memória de depósitos do réu ou compensação dos depósitos do autor.
+
+## Validação
+- Conferida a estrutura HTML que gera o relatório e a presença dos elementos `<strong>` (rubrica) e `<small>` (competência).
+- Conferida a inclusão de regras de impressão para exibição em bloco dos dois elementos.
+- A validação final de renderização deve ser feita no navegador, gerando o PDF.
